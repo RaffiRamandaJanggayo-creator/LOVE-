@@ -33,10 +33,10 @@ footer{text-align:center;color:#887b80;font:10px ui-monospace,monospace;margin:2
 <section class="panel">
 <div class="bar"><span class="dots">● ● ●</span><span>rose_bouquet.txt</span></div>
 <div class="artbox"><pre id="art" aria-label="Buket mawar yang dibentuk dari ribuan karakter teks"></pre></div>
-<div class="caption"><strong>DEBRI LIANI</strong> · for my ebii ♡</div>
+<div class="caption"><strong>DEBRI LIANI</strong> · you are my sunshine ♡<br><span style="color:#e9aabd">sayangku, ebii. semoga hari-harimu selalu punya alasan untuk tersenyum.</span></div>
 </section>
 <section class="panel codepanel">
-<div class="bar"><span>rose_bouquet.py</span><span style="color:#d9b7a5">● rendering</span></div>
+<div class="bar"><span>rose_bouquet.py</span><span id="growth-status" style="color:#d9b7a5">● ready</span></div>
 <pre class="code"><span class="comment"># a little bouquet, made for Debri Liani</span>
 <span class="kw">from</span> flowers <span class="kw">import</span> Rose, Leaves, Ribbon
 
@@ -110,24 +110,44 @@ c.fillStyle="#d98ba4";c.beginPath();c.moveTo(180,326);c.bezierCurveTo(145,305,13
 c.strokeStyle="#f0c3ce";c.lineWidth=2;c.stroke();
 // Convert the painted bouquet into coloured character cells. The page displays text only.
 const cols=72,rows=91,cw=w/cols,ch=h/rows,chars="  ..,:;irsXA253hMHGS#9B&@";
-let html="";
+const pixels=c.getImageData(0,0,w,h).data;
+const rendered=[];
 for(let y=0;y<rows;y++){
  let line="",last="";
  for(let x=0;x<cols;x++){
-  const d=c.getImageData(Math.floor(x*cw),Math.floor(y*ch),Math.max(1,Math.floor(cw)),Math.max(1,Math.floor(ch))).data;
-  let rr=0,gg=0,bb=0,aa=0,n=0;
-  for(let k=0;k<d.length;k+=4){if(d[k+3]>30){rr+=d[k];gg+=d[k+1];bb+=d[k+2];aa+=d[k+3];n++}}
+  let rr=0,gg=0,bb=0,n=0;
+  const x0=Math.floor(x*cw),x1=Math.max(x0+1,Math.floor((x+1)*cw));
+  const y0=Math.floor(y*ch),y1=Math.max(y0+1,Math.floor((y+1)*ch));
+  for(let py=y0;py<y1;py++)for(let px=x0;px<x1;px++){
+   const k=(py*w+px)*4;
+   if(pixels[k+3]>30){rr+=pixels[k];gg+=pixels[k+1];bb+=pixels[k+2];n++}
+  }
   if(!n){if(last){line+='</span>';last=''}line+=' ';continue}
   rr=Math.round(rr/n);gg=Math.round(gg/n);bb=Math.round(bb/n);
-  const lum=(rr*.299+gg*.587+bb*.114)/255,idx=Math.max(1,Math.min(chars.length-1,Math.floor(lum*(chars.length-1))));
+  const lum=(rr*.299+gg*.587+bb*.114)/255;
+  const idx=Math.max(1,Math.min(chars.length-1,Math.floor(lum*(chars.length-1))));
   const color="rgb("+rr+","+gg+","+bb+")";
   if(color!==last){if(last)line+='</span>';line+='<span style="color:'+color+'">';last=color}
   line+=chars[idx];
  }
  if(last)line+='</span>';
- html+=line+(y===rows-1?"":"\n");
+ rendered.push(line);
 }
-document.getElementById("art").innerHTML=html;
+const art=document.getElementById("art");
+art.innerHTML="";
+let row=0;
+function growRose(){
+ if(row<rendered.length){
+  art.innerHTML+=(row===0?"":"\\n")+rendered[row];
+  row++;
+  setTimeout(growRose,32);
+ }else{
+  art.innerHTML+="\\n\\n<span style='color:#f0b9c9'>       D E B R I   L I A N I</span>\\n<span style='color:#e8a7bd'>          s a y a n g k u ,   e b i i   ♡</span>";
+  document.getElementById("growth-status").textContent="● bloomed for ebii";
+ }
+}
+document.getElementById("growth-status").textContent="● growing from letters";
+setTimeout(growRose,350);
 })();
 </script>
 </body></html>
