@@ -126,8 +126,8 @@ function draw(progress){
  ctx.font='1.18px "Courier New",monospace';ctx.textAlign="center";ctx.textBaseline="middle";
  for(const p of ordered){
   const delay=p.phase+(p.seed%9)*.008,t=Math.max(0,Math.min(1,(progress-delay)/.55));if(t<=0)continue;
-  const ease=1-Math.pow(1-t,3),cx=p.type==="paper"||p.type==="ribbon"?50:flowers[Math.min(2,Math.max(0,Math.floor(p.phase/.18)))].x;
-  const x=cx+(p.x-cx)*ease,y=(p.type==="paper"||p.type==="ribbon"?63:p.y)+(p.y-(p.type==="paper"||p.type==="ribbon"?63:p.y))*ease;
+  const ease=1-Math.pow(1-t,3);
+  const x=p.x,y=p.y;
   const ch=glyph[p.type][Math.abs(p.seed*7+Math.floor(p.x*3)+Math.floor(p.y*5))%glyph[p.type].length];
   const alpha=Math.min(1,t*2.8);ctx.globalAlpha=alpha;
   if(p.type==="petal"||p.type==="inner"||p.type==="core"){
