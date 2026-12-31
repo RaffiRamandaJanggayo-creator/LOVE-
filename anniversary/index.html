@@ -33,19 +33,25 @@ let chars=hit.kind==="petal"?"ebiiDEBRILIANI♡sayangku":hit.kind==="deep"?"♡e
 const ch=chars[(x*7+y*11+phrase++)%chars.length];const color=pick(palette[hit.kind],x*3+y*5+hit.layer);const seed=(x*92821+y*68917+idx*31)%997;const sx=((seed%41)-20)*2.8,sy=((Math.floor(seed/41)%37)-18)*2.5,delay=(idx%47)*12;
 html+='<span style="color:'+color+';--sx:'+sx+'px;--sy:'+sy+'px;--delay:'+delay+'ms">'+(ch===" "?"&nbsp;":ch)+'</span>';idx++}}
 art.innerHTML=html;
-const code=`# a small bouquet, made for Debri Liani
-her_name = "DEBRI LIANI"
-her_nickname = "ebii"
-roses = 3
+const code=`// the bouquet is drawn with text characters
+const W = 64, H = 58;
+const words = "DEBRI LIANI ebii sayangku ♡";
 
-def bloom(words, petals):
-    for petal in petals:
-        petal.fill_with(words)
-        petal.gather_into_a_rose()
+function roseAt(x, y, cx, cy) {
+  // arrange petals around each rose centre
+  for (let k = 0; k < 9; k++) {
+    const angle = k * Math.PI * 2 / 9;
+    if (insidePetal(x, y, cx, cy, angle)) {
+      return "petal";
+    }
+  }
+  return "rose centre";
+}
 
-bouquet = arrange(roses, leaves=True)
-bouquet.wrap_with("a little love")
-bouquet.sign("for ebii ♡")`;
+function formBouquet() {
+  // colour every character, then gather it into place
+  art.innerHTML = makeTextMosaic(W, H, words);
+}`;
 let pos=0;const codeEl=document.getElementById("code"),status=document.getElementById("status");
 const timer=setInterval(()=>{pos=Math.min(pos+3,code.length);codeEl.textContent=code.slice(0,pos);if(pos>=code.length){clearInterval(timer);status.textContent="● blooming for ebii"}},23);
 </script></body></html>
