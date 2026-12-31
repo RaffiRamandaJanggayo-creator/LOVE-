@@ -130,23 +130,40 @@ function draw(progress){
   const e=1-Math.pow(1-t,3);
   ctx.globalAlpha=Math.min(1,t*2.4);ctx.fillStyle=p.color;
   const bx=p.x+(p.sx-p.x)*(1-e),by=p.y+(p.sy-p.y)*(1-e);
-  // Text remains 2D; layered shading and depth-buffer rims round the petals.
+  // Stronger embossed lettering: a visible extruded edge plus a lit, shaded front face.
   const px=bx,py=by,z=(p.depth||0),lift=Math.max(0,Math.min(1,z/7));
   const isFlower=p.kind==="petal"||p.kind==="inner"||p.kind==="core";
   if(isFlower){
-   ctx.globalAlpha=Math.min(1,t*2.4)*(.42+p.rim);
-   ctx.fillStyle="#4b2035";
-   ctx.fillText(p.ch,px+.34,py+.42);
-   ctx.globalAlpha=Math.min(1,t*2.4)*(.15+.20*lift);
-   ctx.fillStyle="#fff1f5";
-   ctx.fillText(p.ch,px-.22,py-.24);
-   ctx.globalAlpha=Math.min(1,t*2.4);
-   ctx.fillStyle=p.rim>.05?"#9d526b":p.lit;
-   ctx.shadowColor="rgba(30,8,20,.38)";
-   ctx.shadowBlur=.45+.65*lift;
+   const alpha=Math.min(1,t*2.4);
+   // Three offset layers create a readable side wall at phone scale.
+   ctx.globalAlpha=alpha*.92;
+   ctx.fillStyle="#351323";
+   ctx.fillText(p.ch,px+.72,py+.82);
+   ctx.fillStyle="#542039";
+   ctx.fillText(p.ch,px+.48,py+.56);
+   ctx.fillStyle="#78334f";
+   ctx.fillText(p.ch,px+.25,py+.29);
+   // Bevelled front: bright upper-left, rose midtone, deep lower-right.
+   const grad=ctx.createLinearGradient(px-.48,py-.55,px+.55,py+.62);
+   grad.addColorStop(0,"#fff0f5");
+   grad.addColorStop(.22,"#f7c0d1");
+   grad.addColorStop(.58,p.lit);
+   grad.addColorStop(1,"#78314e");
+   ctx.globalAlpha=alpha;
+   ctx.lineWidth=.16;
+   ctx.strokeStyle="#57243b";
+   ctx.strokeText(p.ch,px,py);
+   ctx.fillStyle=grad;
+   ctx.shadowColor="rgba(24,5,15,.48)";
+   ctx.shadowBlur=.65+lift*.55;
    ctx.fillText(p.ch,px,py);
    ctx.shadowBlur=0;
+   // Narrow highlight ridge, not a second full glyph.
+   ctx.globalAlpha=alpha*.38;
+   ctx.fillStyle="#fff5f7";
+   ctx.fillText(p.ch,px-.10,py-.12);
   }else{
+   ctx.globalAlpha=Math.min(1,t*2.4);
    ctx.fillStyle=p.lit;
    ctx.fillText(p.ch,px,py);
   }
