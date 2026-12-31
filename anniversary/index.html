@@ -15,12 +15,22 @@
 <section class="letter"><h2>Hei, ebii…</h2><p>Aku mungkin nggak selalu pandai merangkai kata, jadi kali ini aku coba merangkainya jadi sesuatu yang bisa kamu lihat. Tiga mawar ini sederhana, tapi setiap bagiannya kubuat pelan-pelan sambil memikirkan kamu. Semoga sesederhana ini pun bisa bikin kamu tersenyum. Jangan lupa bahagia, ya, ebii. Kalau harimu sedang berat, semoga kamu selalu ingat kalau ada seseorang yang senang sekali punya kamu di hidupnya. ♡</p><div class="sign">— dari aku, yang sayang kamu.</div></section><footer>made slowly, with lots of love · for ebii ♡</footer>
 </main>
 <script type="module">
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-(()=>{
+(async()=>{
 const stage=document.querySelector(".stage");
 const old=document.getElementById("mosaic");
-if(!stage||!old)return;
-old.remove();
+if(!stage)return;
+if(old)old.remove();
+const loading=document.createElement("div");
+loading.style.cssText="width:min(100%,520px);aspect-ratio:100/84;display:grid;place-items:center;color:#efb8ca;font:12px ui-monospace,monospace;text-align:center;padding:24px";
+loading.textContent="Menyiapkan buket 3D untuk ebii…";
+stage.insertBefore(loading,stage.querySelector(".under-art"));
+let THREE;
+try{THREE=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js")}
+catch(firstError){
+ try{THREE=await import("https://unpkg.com/three@0.160.0/build/three.module.js?module")}
+ catch(secondError){loading.textContent="Buket 3D tidak dapat dimuat. Periksa koneksi internet lalu buka ulang halaman.";throw secondError}
+}
+loading.remove();
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
 renderer.setSize(Math.min(stage.clientWidth,520),Math.min(stage.clientWidth,520)*.84);
