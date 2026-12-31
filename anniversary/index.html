@@ -86,6 +86,7 @@ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
  const source=q.kind==="leaf"||q.kind==="stem"||q.kind==="wrap"||q.kind==="ribbon"?{x:50,y:63}:roses[q.flower??1];
  points.push({x,y,ch:glyph[h%glyph.length],color:palette[colIndex],
   sx:source.x+(h%7-3)*.6,sy:source.y+(h%5-2)*.5,
+  depth:(q.flower===0?-10:q.flower===2?10:0)+(q.kind==="petal"?Math.sin((q.angle||0))*3:0),
   delay:(q.kind==="petal"||q.kind==="inner"||q.kind==="core"?(q.flower||0)*.16: .45)+(h%100)/100*.35});
 }
 function draw(progress){
@@ -100,9 +101,19 @@ function draw(progress){
   ctx.globalAlpha=Math.min(1,t*2.4);ctx.fillStyle=p.color;
   const bx=p.x+(p.sx-p.x)*(1-e),by=p.y+(p.sy-p.y)*(1-e);
   // The bouquet makes one slow turn as its letters settle into place.
-  const angle=Math.PI*2*(1-Math.min(1,progress));
-  const dx=bx-50,dy=by-42,ca=Math.cos(angle),sa=Math.sin(angle);
-  ctx.fillText(p.ch,50+dx*ca-dy*sa,42+dx*sa+dy*ca);
+  const angle=0;
+  // Camera orbits around the bouquet; the flower geometry itself stays fixed.
+  const yaw=-0.62*(1-Math.min(1,progress));
+  const pitch=0.10*(1-Math.min(1,progress));
+  const dx=bx-50,dy=by-42;
+  const z=(p.depth||0);
+  const ca=Math.cos(yaw),sa=Math.sin(yaw);
+  const cameraX=dx*ca-z*sa;
+  const cameraZ=dx*sa+z*ca;
+  const tiltedY=dy*Math.cos(pitch)-cameraZ*Math.sin(pitch);
+  const perspective=250/(250+cameraZ);
+  const zoom=0.92+0.08*Math.min(1,progress);
+  ctx.fillText(p.ch,50+cameraX*perspective*zoom,42+tiltedY*perspective*zoom);
  }
  ctx.globalAlpha=1;
 }
