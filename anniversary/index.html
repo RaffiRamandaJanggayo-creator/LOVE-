@@ -33,24 +33,30 @@ let chars=hit.kind==="petal"?"ebiiDEBRILIANI♡sayangku":hit.kind==="deep"?"♡e
 const ch=chars[(x*7+y*11+phrase++)%chars.length];const color=pick(palette[hit.kind],x*3+y*5+hit.layer);const seed=(x*92821+y*68917+idx*31)%997;const sx=((seed%41)-20)*2.8,sy=((Math.floor(seed/41)%37)-18)*2.5,delay=(idx%47)*12;
 html+='<span style="color:'+color+';--sx:'+sx+'px;--sy:'+sy+'px;--delay:'+delay+'ms">'+(ch===" "?"&nbsp;":ch)+'</span>';idx++}}
 art.innerHTML=html;
-const code=`// each character becomes one tiny part of the bouquet
+const code=`// each character is a tiny piece of the bouquet
 const W = 64, H = 58;
 const words = "DEBRI LIANI ebii sayangku ♡";
 
-function ellipse(x, y, cx, cy, rx, ry) {
+function ellipse(x, y, cx, cy, rx, ry, rot = 0) {
+  const a = rot * Math.PI / 180;
   const dx = x - cx, dy = y - cy;
-  return dx*dx/(rx*rx) + dy*dy/(ry*ry) <= 1;
+  const xx = dx * Math.cos(a) + dy * Math.sin(a);
+  const yy = -dx * Math.sin(a) + dy * Math.cos(a);
+  return xx*xx/(rx*rx) + yy*yy/(ry*ry) <= 1;
 }
 
-function roseAt(x, y, cx, cy) {
-  // nine petals gather around the centre
+function roseAt(x, y, cx, cy, scale = 1) {
   for (let k = 0; k < 9; k++) {
-    const angle = k * Math.PI * 2 / 9;
-    // each petal is placed around its rose
+    const a = k * Math.PI * 2 / 9;
+    const px = cx + Math.cos(a) * 4.6 * scale;
+    const py = cy + Math.sin(a) * 3.8 * scale;
+    if (ellipse(x, y, px, py, 4.6*scale, 5.5*scale, k*20))
+      return { kind: "petal", layer: k % 3 };
   }
+  return null;
 }
 
-art.innerHTML = html; // letters bloom into a bouquet`;
+art.innerHTML = html;`;
 let pos=0;const codeEl=document.getElementById("code"),status=document.getElementById("status");
 const timer=setInterval(()=>{pos=Math.min(pos+3,code.length);codeEl.textContent=code.slice(0,pos);if(pos>=code.length){clearInterval(timer);status.textContent="● blooming for ebii"}},23);
 </script></body></html>
