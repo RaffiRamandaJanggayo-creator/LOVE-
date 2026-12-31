@@ -9,120 +9,122 @@
 <body><main>
 <header><div class="eyebrow">A LITTLE BOUQUET, MADE JUST FOR YOU</div><h1>Untuk <span>Debri Liani</span> ♡</h1><p class="sub">aku kumpulkan banyak kata, lalu kubentuk jadi mawar untuk ebii.</p></header>
 <section class="panel"><div class="bar"><span class="dots">● ● ●</span><span>bouquet_of_words.txt</span></div>
-<div class="stage"><canvas id="mosaic" class="mosaic" aria-label="Lima mawar terpisah yang terbentuk dari karakter teks"></canvas><div class="under-art"><strong>DEBRI LIANI</strong> · <span>ebii, my favourite bloom ♡</span></div></div>
-<div class="caption"><strong>buat ebii</strong> — kalau kata-kata bisa tumbuh, mungkin jadinya akan seperti ini: lima mawar kecil, semuanya kubuat untuk kamu. ♡</div></section>
+<div class="stage"><canvas id="mosaic" class="mosaic" aria-label="Tiga mawar berkelopak yang terbentuk dari karakter teks"></canvas><div class="under-art"><strong>DEBRI LIANI</strong> · <span>ebii, my favourite bloom ♡</span></div></div>
+<div class="caption"><strong>buat ebii</strong> — kalau kata-kata bisa tumbuh, mungkin jadinya akan seperti ini: tiga mawar kecil, kurangkai satu per satu untuk kamu. ♡</div></section>
 <section class="panel codepanel"><div class="bar"><span>bouquet.py</span><span id="status" class="status">● writing a little something…</span></div><pre class="code" id="code"></pre></section>
-<section class="letter"><h2>Hei, ebii…</h2><p>Aku mungkin nggak selalu pandai merangkai kata, jadi kali ini aku coba merangkainya jadi sesuatu yang bisa kamu lihat. Lima mawar ini sederhana, tapi setiap bagiannya kubuat pelan-pelan sambil memikirkan kamu. Semoga sesederhana ini pun bisa bikin kamu tersenyum. Jangan lupa bahagia, ya, ebii. Kalau harimu sedang berat, semoga kamu selalu ingat kalau ada seseorang yang senang sekali punya kamu di hidupnya. ♡</p><div class="sign">— dari aku, yang sayang kamu.</div></section><footer>made slowly, with lots of love · for ebii ♡</footer>
+<section class="letter"><h2>Hei, ebii…</h2><p>Aku mungkin nggak selalu pandai merangkai kata, jadi kali ini aku coba merangkainya jadi sesuatu yang bisa kamu lihat. Tiga mawar ini sederhana, tapi setiap bagiannya kubuat pelan-pelan sambil memikirkan kamu. Semoga sesederhana ini pun bisa bikin kamu tersenyum. Jangan lupa bahagia, ya, ebii. Kalau harimu sedang berat, semoga kamu selalu ingat kalau ada seseorang yang senang sekali punya kamu di hidupnya. ♡</p><div class="sign">— dari aku, yang sayang kamu.</div></section><footer>made slowly, with lots of love · for ebii ♡</footer>
 </main>
 <script>
 (()=>{
 const canvas=document.getElementById("mosaic"),ctx=canvas.getContext("2d");
 if(!ctx)return;
 const W=100,H=84;
-const roses=[
- {x:16,y:18,s:1.0},{x:37,y:11,s:1.02},{x:63,y:11,s:1.02},
- {x:84,y:18,s:1.0},{x:50,y:29,s:1.08}
-];
-const palette={
- petal:["#f9d1dc","#efa8bd","#dc7898","#f4bdcd"],
- inner:["#ef9bb4","#c95e83","#f7c2d0"],
- core:["#8d3658","#b94c72","#f5c1d0"],
- leaf:["#b4c99a","#819f73","#587b5d"],
- stem:["#92a879","#647e5a"],
- wrap:["#f0d6ce","#d8aaa2","#c98e91"],
- tie:["#f4b5c8","#c87998"]
+const roses=[{x:23,y:19,r:11.5},{x:50,y:12,r:12},{x:77,y:19,r:11.5}];
+const colors={
+ petal:["#f8d1dc","#efa9bd","#df819e","#f4b8c9","#c96889"],
+ inner:["#f4a9c0","#d96f91","#bd5579","#f8c2d1"],
+ core:["#7e2f50","#a84265","#e98eaa"],
+ leaf:["#a9c58d","#809e70","#597b59"],
+ stem:["#8da675","#69865f"],
+ wrap:["#eed4c8","#d8aaa0","#c78d91"],
+ ribbon:["#f4b5c9","#d77f9e"]
 };
-const glyph={
- petal:"ebii♡sayangkuDEBRILIANI",
- inner:"♡ebii*sayang",
- core:"♡*✿",
- leaf:"sayangku·",
- stem:"i|l",
+const glyphs={
+ petal:"ebii♡sayangkuDEBRILIANI*+",
+ inner:"♡ebii*sayang·",
+ core:"♡✿*",
+ leaf:"sayangku·x",
+ stem:"i|l/",
  wrap:"DEBRILIANI♡",
- tie:"♡"
+ ribbon:"♡"
 };
-function ell(x,y,cx,cy,rx,ry,ang=0){
- const a=ang*Math.PI/180,dx=x-cx,dy=y-cy;
+function ellipse(x,y,cx,cy,rx,ry,angle=0){
+ const a=angle*Math.PI/180,dx=x-cx,dy=y-cy;
  const u=dx*Math.cos(a)+dy*Math.sin(a),v=-dx*Math.sin(a)+dy*Math.cos(a);
  return u*u/(rx*rx)+v*v/(ry*ry)<=1;
 }
-function flower(x,y,r){
- const dx=x-r.x,dy=y-r.y,d=Math.hypot(dx,dy),ang=Math.atan2(dy,dx),scale=r.s;
- for(let k=0;k<8;k++){
-  const t=k*Math.PI/4;
-  const px=r.x+Math.cos(t)*5.3*scale,py=r.y+Math.sin(t)*5.3*scale;
-  if(ell(x,y,px,py,4.3*scale,2.8*scale,t*180/Math.PI))return {kind:"petal",seed:k};
- }
- if(d<4.2*scale)return {kind:d<1.65*scale?"core":"inner",seed:Math.floor((ang+Math.PI)*3)};
- return null;
-}
-function distSegment(x,y,x1,y1,x2,y2){
+function segmentDist(x,y,x1,y1,x2,y2){
  const dx=x2-x1,dy=y2-y1,t=Math.max(0,Math.min(1,((x-x1)*dx+(y-y1)*dy)/(dx*dx+dy*dy)));
  return Math.hypot(x-x1-t*dx,y-y1-t*dy);
 }
-const stems=roses.map(r=>[r.x,r.y+7,50,62]);
+function roseShape(x,y,r){
+ const dx=x-r.x,dy=y-r.y,d=Math.hypot(dx,dy),a=Math.atan2(dy,dx);
+ const boundary=10.1+1.15*Math.cos(8*a)+.35*Math.cos(16*a);
+ if(d>boundary)return null;
+ if(d<1.8)return {kind:"core",angle:a};
+ if(d<4.1+.35*Math.cos(5*a))return {kind:"inner",angle:a};
+ // subtle curved petal seams make the outer ring read as individual petals
+ const seam=Math.abs(Math.sin(4*a+d*.33));
+ return {kind:"petal",angle:a,seam};
+}
+const stems=roses.map(r=>[r.x,r.y+9,50,63]);
 function classify(x,y){
- for(const r of roses){const q=flower(x,y,r);if(q)return q}
+ for(let i=0;i<roses.length;i++){const q=roseShape(x,y,roses[i]);if(q)return {...q,flower:i}}
  const leaves=[
-  [31,47,10,2.6,-28],[40,53,9,2.5,25],
-  [69,47,10,2.6,28],[60,53,9,2.5,-25],
-  [49,48,7,2.2,0]
+  [35,43,10,2.5,-28],[43,49,9,2.3,24],
+  [65,43,10,2.5,28],[57,49,9,2.3,-24],
+  [49,42,7,2,0]
  ];
- for(let i=0;i<leaves.length;i++){const q=leaves[i];if(ell(x,y,q[0],q[1],q[2],q[3],q[4]))return {kind:"leaf",seed:i}}
- for(const st of stems)if(distSegment(x,y,...st)<.55)return {kind:"stem"};
- if(y>=59&&y<=80){
-  const half=17-(y-59)*.67;
+ for(let i=0;i<leaves.length;i++){const q=leaves[i];if(ellipse(x,y,q[0],q[1],q[2],q[3],q[4]))return {kind:"leaf",seed:i}}
+ for(const st of stems)if(segmentDist(x,y,...st)<.62)return {kind:"stem"};
+ // paper cone, wider at the top and gathered at the ribbon
+ if(y>=56&&y<=79){
+  const half=19-(y-56)*.76;
   if(Math.abs(x-50)<=half)return {kind:"wrap"};
  }
- if(y>=60&&y<=77&&Math.abs(x-50)<.75)return {kind:"tie"};
- if(ell(x,y,50,62,4,1.5))return {kind:"tie"};
+ if(y>=61&&y<=77&&Math.abs(x-50)<.8)return {kind:"ribbon"};
+ if(ellipse(x,y,50,63,4.2,1.5))return {kind:"ribbon"};
  return null;
 }
 function hash(x,y){let n=(x*374761393+y*668265263)>>>0;n=Math.imul(n^(n>>>13),1274126177);return(n^(n>>>16))>>>0}
-const pts=[];
+const points=[];
 for(let y=0;y<H;y++)for(let x=0;x<W;x++){
  const q=classify(x,y);if(!q)continue;
- const h=hash(x,y),arr=palette[q.kind],chars=glyph[q.kind];
- pts.push({x,y,ch:chars[h%chars.length],color:arr[(h>>>8)%arr.length],sx:((h%81)-40)*.7,sy:(((h>>>7)%81)-40)*.7,delay:(h%1000)/1000*.5});
+ const h=hash(x,y),palette=colors[q.kind],glyph=glyphs[q.kind];
+ let colIndex=(h>>>8)%palette.length;
+ if(q.kind==="petal"&&q.seam<.12)colIndex=palette.length-1;
+ const source=q.kind==="leaf"||q.kind==="stem"||q.kind==="wrap"||q.kind==="ribbon"?{x:50,y:63}:roses[q.flower??1];
+ points.push({x,y,ch:glyph[h%glyph.length],color:palette[colIndex],
+  sx:source.x+(h%7-3)*.6,sy:source.y+(h%5-2)*.5,
+  delay:(q.kind==="petal"||q.kind==="inner"||q.kind==="core"?(q.flower||0)*.16: .45)+(h%100)/100*.35});
 }
-function render(p){
- const w=Math.max(260,canvas.getBoundingClientRect().width),dpr=Math.min(devicePixelRatio||1,1.25),h=w*H/W;
- if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
-  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.height=h+"px";
- }
- ctx.setTransform(dpr*w/W,0,0,dpr*w/W,0,0);ctx.clearRect(0,0,W,H);
- ctx.font='1px "Courier New",monospace';ctx.textAlign="center";ctx.textBaseline="middle";
- for(const q of pts){
-  const t=Math.max(0,Math.min(1,(p-q.delay)/.62));if(t<=0)continue;
-  const e=1-Math.pow(1-t,3);ctx.globalAlpha=Math.min(1,t*2.8);ctx.fillStyle=q.color;
-  ctx.fillText(q.ch,q.x+q.sx*(1-e),q.y+q.sy*(1-e));
+function draw(progress){
+ const width=Math.max(260,canvas.getBoundingClientRect().width),dpr=Math.min(devicePixelRatio||1,1.25),height=width*H/W;
+ const pw=Math.round(width*dpr),ph=Math.round(height*dpr);
+ if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph;canvas.style.height=height+"px"}
+ ctx.setTransform(dpr*width/W,0,0,dpr*width/W,0,0);
+ ctx.clearRect(0,0,W,H);ctx.font='1.12px "Courier New",monospace';ctx.textAlign="center";ctx.textBaseline="middle";
+ for(const p of points){
+  const t=Math.max(0,Math.min(1,(progress-p.delay)/.58));if(t<=0)continue;
+  const e=1-Math.pow(1-t,3);
+  ctx.globalAlpha=Math.min(1,t*2.4);ctx.fillStyle=p.color;
+  ctx.fillText(p.ch,p.x+(p.sx-p.x)*(1-e),p.y+(p.sy-p.y)*(1-e));
  }
  ctx.globalAlpha=1;
 }
 let start=0,last=0;
 function frame(now){
  if(!start)start=now;const elapsed=now-start;
- if(now-last>45){render(Math.min(1,elapsed/1900));last=now}
- if(elapsed<2000)requestAnimationFrame(frame);else render(1);
+ if(now-last>45){draw(Math.min(1,elapsed/2400));last=now}
+ if(elapsed<2500)requestAnimationFrame(frame);else draw(1);
 }
-render(0);
-if(!matchMedia("(prefers-reduced-motion: reduce)").matches)requestAnimationFrame(frame);else render(1);
-const code=`# five separate roses, gathered as one bouquet
+draw(1);
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches){draw(0);requestAnimationFrame(frame)}
+const code=`# three roses, formed one character at a time
 name = "DEBRI LIANI"
 nickname = "ebii"
-roses = 5
 
-for rose in roses:
+for rose in [left, middle, right]:
     draw_outer_petals(rose)
-    add_inner_petals(rose)
-    place_a_soft_heart(rose, "♡")
+    curl_the_inner_petals(rose)
+    add_a_little_heart(rose, "♡")
 
-gather_stems()
-add_green_leaves()
-tie_with_a_pink_ribbon()
+gather_the_stems()
+add_soft_green_leaves()
+wrap_the_bouquet()
 
 bloom_for("ebii")  # sayangku ♡`;
 const el=document.getElementById("code"),status=document.getElementById("status");let i=0;
-const timer=setInterval(()=>{i=Math.min(i+3,code.length);el.textContent=code.slice(0,i);if(i===code.length){clearInterval(timer);status.textContent="● five roses · resting"}},20);
+const timer=setInterval(()=>{i=Math.min(i+2,code.length);el.textContent=code.slice(0,i);if(i>=code.length){clearInterval(timer);status.textContent="● three roses · resting"}},24);
 })();
 </script></body></html>
