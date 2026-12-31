@@ -98,15 +98,19 @@ function draw(progress){
   const t=Math.max(0,Math.min(1,(progress-p.delay)/.58));if(t<=0)continue;
   const e=1-Math.pow(1-t,3);
   ctx.globalAlpha=Math.min(1,t*2.4);ctx.fillStyle=p.color;
-  ctx.fillText(p.ch,p.x+(p.sx-p.x)*(1-e),p.y+(p.sy-p.y)*(1-e));
+  const bx=p.x+(p.sx-p.x)*(1-e),by=p.y+(p.sy-p.y)*(1-e);
+  // The bouquet makes one slow turn as its letters settle into place.
+  const angle=Math.PI*2*(1-Math.min(1,progress));
+  const dx=bx-50,dy=by-42,ca=Math.cos(angle),sa=Math.sin(angle);
+  ctx.fillText(p.ch,50+dx*ca-dy*sa,42+dx*sa+dy*ca);
  }
  ctx.globalAlpha=1;
 }
 let start=0,last=0;
 function frame(now){
  if(!start)start=now;const elapsed=now-start;
- if(now-last>45){draw(Math.min(1,elapsed/2400));last=now}
- if(elapsed<2500)requestAnimationFrame(frame);else draw(1);
+ if(now-last>=33){draw(Math.min(1,elapsed/8200));last=now}
+ if(elapsed<8300)requestAnimationFrame(frame);else draw(1);
 }
 draw(1);
 if(!matchMedia("(prefers-reduced-motion: reduce)").matches){draw(0);requestAnimationFrame(frame)}
@@ -125,6 +129,6 @@ wrap_the_bouquet()
 
 bloom_for("ebii")  # sayangku ♡`;
 const el=document.getElementById("code"),status=document.getElementById("status");let i=0;
-const timer=setInterval(()=>{i=Math.min(i+2,code.length);el.textContent=code.slice(0,i);if(i>=code.length){clearInterval(timer);status.textContent="● three roses · resting"}},24);
+const timer=setInterval(()=>{i=Math.min(i+2,code.length);el.textContent=code.slice(0,i);if(i>=code.length){clearInterval(timer);status.textContent="● three roses · resting"}},42);
 })();
 </script></body></html>
