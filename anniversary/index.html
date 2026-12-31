@@ -34,7 +34,8 @@ function add(x,y,z,type,phase,normal=[0,0,1],seed=0){
  if(x<1||x>99||y<1||y>83)return;
  const dot=Math.max(0,normal[0]*light[0]+normal[1]*light[1]+normal[2]*light[2]);
  const lum=.56+.58*dot;
- const base=palette[type][seed%palette[type].length];
+ const paletteIndex=((Math.trunc(seed)%palette[type].length)+palette[type].length)%palette[type].length;
+ const base=palette[type][paletteIndex];
  const hex=parseInt(base.slice(1),16),rgb=[hex>>16&255,hex>>8&255,hex&255].map(v=>Math.max(0,Math.min(255,Math.round(v*lum))));
  points.push({x,y,z,type,phase,color:"rgb("+rgb.join(",")+")",seed,nx:normal[0],ny:normal[1]});
 }
