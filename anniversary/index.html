@@ -14,138 +14,118 @@
 <section class="panel codepanel"><div class="bar"><span>bouquet.py</span><span id="status" class="status">● writing a little something…</span></div><pre class="code" id="code"></pre></section>
 <section class="letter"><h2>Hei, ebii…</h2><p>Aku mungkin nggak selalu pandai merangkai kata, jadi kali ini aku coba merangkainya jadi sesuatu yang bisa kamu lihat. Tiga mawar ini sederhana, tapi setiap bagiannya kubuat pelan-pelan sambil memikirkan kamu. Semoga sesederhana ini pun bisa bikin kamu tersenyum. Jangan lupa bahagia, ya, ebii. Kalau harimu sedang berat, semoga kamu selalu ingat kalau ada seseorang yang senang sekali punya kamu di hidupnya. ♡</p><div class="sign">— dari aku, yang sayang kamu.</div></section><footer>made slowly, with lots of love · for ebii ♡</footer>
 </main>
-<script>
+<script type="module">
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 (()=>{
-const canvas=document.getElementById("mosaic"),ctx=canvas.getContext("2d");
-if(!ctx)return;
-const W=100,H=84;
-const roses=[{x:23,y:19,r:11.5},{x:50,y:12,r:12},{x:77,y:19,r:11.5}];
-const colors={
- petal:["#f8d1dc","#efa9bd","#df819e","#f4b8c9","#c96889"],
- inner:["#f4a9c0","#d96f91","#bd5579","#f8c2d1"],
- core:["#7e2f50","#a84265","#e98eaa"],
- leaf:["#a9c58d","#809e70","#597b59"],
- stem:["#8da675","#69865f"],
- wrap:["#eed4c8","#d8aaa0","#c78d91"],
- ribbon:["#f4b5c9","#d77f9e"]
-};
-const glyphs={
- petal:"ebii♡sayangkuDEBRILIANI*+",
- inner:"♡ebii*sayang·",
- core:"♡✿*",
- leaf:"sayangku·x",
- stem:"i|l/",
- wrap:"DEBRILIANI♡",
- ribbon:"♡"
-};
-function ellipse(x,y,cx,cy,rx,ry,angle=0){
- const a=angle*Math.PI/180,dx=x-cx,dy=y-cy;
- const u=dx*Math.cos(a)+dy*Math.sin(a),v=-dx*Math.sin(a)+dy*Math.cos(a);
- return u*u/(rx*rx)+v*v/(ry*ry)<=1;
+const stage=document.querySelector(".stage");
+const old=document.getElementById("mosaic");
+if(!stage||!old)return;
+old.remove();
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+renderer.setSize(Math.min(stage.clientWidth,520),Math.min(stage.clientWidth,520)*.84);
+renderer.setClearColor(0x000000,0);
+renderer.domElement.style.width="min(100%,520px)";
+renderer.domElement.style.height="auto";
+renderer.domElement.style.display="block";
+renderer.domElement.setAttribute("aria-label","Buket tiga mawar 3D yang terbentuk dari karakter teks");
+stage.insertBefore(renderer.domElement,stage.querySelector(".under-art"));
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(34,1,.1,100);
+const rig=new THREE.Group();scene.add(rig);
+scene.add(new THREE.AmbientLight(0xffdce8,2.0));
+const key=new THREE.DirectionalLight(0xffd0df,2.6);key.position.set(-4,8,7);scene.add(key);
+const fill=new THREE.PointLight(0xc77a9b,28,18);fill.position.set(3,4,-4);scene.add(fill);
+const bouquet=new THREE.Group();scene.add(bouquet);
+const pinks=[0xf5b7c9,0xe98eaa,0xd97798,0xf8d0db,0xc96588];
+const glyphs="ebii♡DEBRILIANI*sayangku";
+function textSprite(char,color,size=.24){
+ const c=document.createElement("canvas");c.width=128;c.height=128;
+ const g=c.getContext("2d");g.clearRect(0,0,128,128);g.font="bold 82px Georgia";g.textAlign="center";g.textBaseline="middle";g.fillStyle="#"+color.toString(16).padStart(6,"0");g.shadowColor="#f6a9c4";g.shadowBlur=10;g.fillText(char,64,66);
+ const tex=new THREE.CanvasTexture(c);tex.minFilter=THREE.LinearFilter;
+ const mat=new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false});
+ const s=new THREE.Sprite(mat);s.scale.set(size,size,1);return s;
 }
-function segmentDist(x,y,x1,y1,x2,y2){
- const dx=x2-x1,dy=y2-y1,t=Math.max(0,Math.min(1,((x-x1)*dx+(y-y1)*dy)/(dx*dx+dy*dy)));
- return Math.hypot(x-x1-t*dx,y-y1-t*dy);
-}
-function roseShape(x,y,r){
- const dx=x-r.x,dy=y-r.y,d=Math.hypot(dx,dy),a=Math.atan2(dy,dx);
- const boundary=10.1+1.15*Math.cos(8*a)+.35*Math.cos(16*a);
- if(d>boundary)return null;
- if(d<1.8)return {kind:"core",angle:a};
- if(d<4.1+.35*Math.cos(5*a))return {kind:"inner",angle:a};
- // subtle curved petal seams make the outer ring read as individual petals
- const seam=Math.abs(Math.sin(4*a+d*.33));
- return {kind:"petal",angle:a,seam};
-}
-const stems=roses.map(r=>[r.x,r.y+9,50,63]);
-function classify(x,y){
- for(let i=0;i<roses.length;i++){const q=roseShape(x,y,roses[i]);if(q)return {...q,flower:i}}
- const leaves=[
-  [35,43,10,2.5,-28],[43,49,9,2.3,24],
-  [65,43,10,2.5,28],[57,49,9,2.3,-24],
-  [49,42,7,2,0]
- ];
- for(let i=0;i<leaves.length;i++){const q=leaves[i];if(ellipse(x,y,q[0],q[1],q[2],q[3],q[4]))return {kind:"leaf",seed:i}}
- for(const st of stems)if(segmentDist(x,y,...st)<.62)return {kind:"stem"};
- // paper cone, wider at the top and gathered at the ribbon
- if(y>=56&&y<=79){
-  const half=19-(y-56)*.76;
-  if(Math.abs(x-50)<=half)return {kind:"wrap"};
+function addTextSurface(group,center,spread,count,color,seed=0){
+ for(let i=0;i<count;i++){
+  const a=i*2.399+seed,r=spread*Math.sqrt((i+.5)/count);
+  const s=textSprite(glyphs[(i*7+seed)%glyphs.length],color,.16+((i*13)%5)*.018);
+  s.position.set(center.x+Math.cos(a)*r,center.y+Math.sin(a)*r,center.z+.04);
+  group.add(s);
  }
- if(y>=61&&y<=77&&Math.abs(x-50)<.8)return {kind:"ribbon"};
- if(ellipse(x,y,50,63,4.2,1.5))return {kind:"ribbon"};
- return null;
 }
-function hash(x,y){let n=(x*374761393+y*668265263)>>>0;n=Math.imul(n^(n>>>13),1274126177);return(n^(n>>>16))>>>0}
-const points=[];
-for(let y=0;y<H;y++)for(let x=0;x<W;x++){
- const q=classify(x,y);if(!q)continue;
- const h=hash(x,y),palette=colors[q.kind],glyph=glyphs[q.kind];
- let colIndex=(h>>>8)%palette.length;
- if(q.kind==="petal"&&q.seam<.12)colIndex=palette.length-1;
- const source=q.kind==="leaf"||q.kind==="stem"||q.kind==="wrap"||q.kind==="ribbon"?{x:50,y:63}:roses[q.flower??1];
- points.push({x,y,ch:glyph[h%glyph.length],color:palette[colIndex],
-  sx:source.x+(h%7-3)*.6,sy:source.y+(h%5-2)*.5,
-  // Give each rose a shallow domed surface so its reverse side is visible during the orbit.
-  depth:(q.flower===0?-5:q.flower===2?5:0)+
-   (q.kind==="petal"?Math.cos((q.angle||0)*2)*5:0)+
-   (q.kind==="inner"?Math.cos((q.angle||0))*3:0)+
-   (q.kind==="wrap"?(y-66)*.22:0),
-  delay:(q.kind==="petal"||q.kind==="inner"||q.kind==="core"?(q.flower||0)*.16: .45)+(h%100)/100*.35});
-}
-function draw(progress,orbit){
- const width=Math.max(260,canvas.getBoundingClientRect().width),dpr=Math.min(devicePixelRatio||1,1.25),height=width*H/W;
- const pw=Math.round(width*dpr),ph=Math.round(height*dpr);
- if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph;canvas.style.height=height+"px"}
- ctx.setTransform(dpr*width/W,0,0,dpr*width/W,0,0);
- ctx.clearRect(0,0,W,H);ctx.font='1.12px "Courier New",monospace';ctx.textAlign="center";ctx.textBaseline="middle";
- for(const p of points){
-  const t=Math.max(0,Math.min(1,(progress-p.delay)/.58));if(t<=0)continue;
-  const e=1-Math.pow(1-t,3);
-  ctx.globalAlpha=Math.min(1,t*2.4);ctx.fillStyle=p.color;
-  const bx=p.x+(p.sx-p.x)*(1-e),by=p.y+(p.sy-p.y)*(1-e);
-  // The bouquet stays fixed. Only the virtual camera moves through a full 360° orbit.
-  const yaw=orbit;
-  const dx=bx-50,dy=by-42;
-  const z=(p.depth||0);
-  const ca=Math.cos(yaw),sa=Math.sin(yaw);
-  const cameraX=dx*ca-z*sa;
-  const cameraZ=dx*sa+z*ca;
-  const perspective=250/(250+cameraZ);
-  const zoom=0.96;
-  ctx.fillText(p.ch,50+cameraX*perspective*zoom,42+dy*perspective*zoom);
+const flowerCenters=[[-1.0,3.85,.05],[0,4.35,.48],[1.0,3.85,.05]];
+flowerCenters.forEach(([x,y,z],fi)=>{
+ const flower=new THREE.Group();flower.position.set(x,y,z);bouquet.add(flower);
+ for(let layer=0;layer<3;layer++){
+  const n=layer===0?9:layer===1?8:7,rad=[.62,.43,.23][layer];
+  for(let j=0;j<n;j++){
+   const a=j*Math.PI*2/n+layer*.31;
+   const petal=new THREE.Mesh(new THREE.SphereGeometry(1,12,9),new THREE.MeshStandardMaterial({color:pinks[(j+layer+fi)%pinks.length],roughness:.72,metalness:.02}));
+   petal.scale.set(layer===0?.40:.32,.13,layer===0?.65:.48);
+   petal.position.set(Math.cos(a)*rad,layer*.075,Math.sin(a)*rad);
+   petal.rotation.y=-a;petal.rotation.x=.12*Math.cos(a);flower.add(petal);
+   const glyphCount=layer===0?4:3;
+   for(let k=0;k<glyphCount;k++){
+    const rr=(.12+k*.075),aa=a+(k-1)*.34;
+    const sp=textSprite(glyphs[(fi*5+j*3+k)%glyphs.length],pinks[(j+k)%pinks.length],.17);
+    sp.position.set(Math.cos(aa)*rr,layer*.075+.12,Math.sin(aa)*rr);flower.add(sp);
+   }
+  }
  }
- ctx.globalAlpha=1;
+ const heart=new THREE.Mesh(new THREE.SphereGeometry(.19,16,12),new THREE.MeshStandardMaterial({color:0x9d3c60,roughness:.55}));
+ heart.position.y=.16;flower.add(heart);addTextSurface(flower,{x:0,y:.22,z:.02},.15,9,0xffd5e1,fi);
+ const stem=new THREE.Mesh(new THREE.CylinderGeometry(.045,.065,2.5,10),new THREE.MeshStandardMaterial({color:0x6f9668,roughness:.85}));
+ stem.position.set(x*.55,2.35,z*.45);stem.rotation.z=(x*.10);bouquet.add(stem);
+ for(let side of [-1,1]){
+  const leaf=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),new THREE.MeshStandardMaterial({color:side===1?0x71966b:0x91ad7b,roughness:.8}));
+  leaf.scale.set(.48,.09,.22);leaf.position.set(x*.42+side*.35,2.25+fi*.08,z*.45+side*.13);leaf.rotation.y=side*.55;bouquet.add(leaf);
+  for(let k=0;k<4;k++){
+   const sp=textSprite("ebii"[(k+fi)%4],0xc6d7a8,.13);sp.position.set(leaf.position.x+side*(k-1.5)*.1,leaf.position.y+.1,leaf.position.z);bouquet.add(sp);
+  }
+ }
+});
+const paper=new THREE.Mesh(new THREE.CylinderGeometry(.48,1.42,2.25,32,1,true),new THREE.MeshStandardMaterial({color:0xd7a5a6,side:THREE.DoubleSide,roughness:.9,metalness:0}));
+paper.position.set(0,1.22,0);bouquet.add(paper);
+const paperBack=new THREE.Mesh(new THREE.CylinderGeometry(.48,1.42,2.25,32,1,true),new THREE.MeshStandardMaterial({color:0xf0d3c8,side:THREE.BackSide,roughness:.9}));
+paperBack.position.copy(paper.position);bouquet.add(paperBack);
+for(let i=0;i<90;i++){
+ const a=i*2.4,y=.25+(i%30)*.065,r=.55+(2.25-y)*.37;
+ const sp=textSprite(glyphs[(i*11)%glyphs.length],i%3?0xf7e5df:0xb65f79,.14);
+ sp.position.set(Math.cos(a)*r,y,Math.sin(a)*r);bouquet.add(sp);
 }
-let start=0,last=0;
-function frame(now){
- if(!start)start=now;
- const elapsed=now-start;
- const formation=Math.min(1,elapsed/8200);
- const orbitDuration=14000;
- const orbitProgress=Math.max(0,Math.min(1,(elapsed-8200)/orbitDuration));
- const orbitAngle=orbitProgress*Math.PI*2;
- if(now-last>=33){draw(formation,orbitAngle);last=now}
- if(elapsed<8200+orbitDuration)requestAnimationFrame(frame);
- else draw(1,Math.PI*2);
-}
-draw(1,0);
-if(!matchMedia("(prefers-reduced-motion: reduce)").matches){draw(0,0);requestAnimationFrame(frame)}
-const code=`# three roses, formed one character at a time
+const ribbon=new THREE.Mesh(new THREE.TorusGeometry(.52,.075,8,40),new THREE.MeshStandardMaterial({color:0xe58eaa,roughness:.6}));
+ribbon.rotation.x=Math.PI/2;ribbon.position.y=.95;bouquet.add(ribbon);
+const knot=new THREE.Mesh(new THREE.SphereGeometry(.16,12,10),new THREE.MeshStandardMaterial({color:0xf2b4c8}));knot.position.set(0,.95,0);bouquet.add(knot);
+const ground=new THREE.Mesh(new THREE.CircleGeometry(2.4,48),new THREE.MeshBasicMaterial({color:0x291723,transparent:true,opacity:.24}));
+ground.rotation.x=-Math.PI/2;ground.position.y=.05;scene.add(ground);
+const status=document.getElementById("status"),codeEl=document.getElementById("code");
+const code=`# a real 3D bouquet for ebii
 name = "DEBRI LIANI"
 nickname = "ebii"
 
-for rose in [left, middle, right]:
-    draw_outer_petals(rose)
-    curl_the_inner_petals(rose)
-    add_a_little_heart(rose, "♡")
+build_curved_rose_petals()
+give_every_flower_depth()
+add_stems_leaves_and_wrapping()
 
-gather_the_stems()
-add_soft_green_leaves()
-wrap_the_bouquet()
-
-bloom_for("ebii")  # sayangku ♡`;
-const el=document.getElementById("code"),status=document.getElementById("status");let i=0;
-const timer=setInterval(()=>{i=Math.min(i+2,code.length);el.textContent=code.slice(0,i);if(i>=code.length){clearInterval(timer);status.textContent="● three roses · resting"}},42);
+camera.orbit_360_degrees()
+bloom_for("ebii")  # ♡`;
+let ci=0;const typer=setInterval(()=>{ci=Math.min(code.length,ci+2);codeEl.textContent=code.slice(0,ci);if(ci>=code.length){clearInterval(typer);status.textContent="● 3D bouquet · complete"}},55);
+camera.position.set(0,4.3,9.2);camera.lookAt(0,2.5,0);
+const clock=new THREE.Clock();let raf=0;
+function resize(){const w=Math.min(stage.clientWidth,520),h=w*.84;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+window.addEventListener("resize",resize);resize();
+function animate(){
+ const t=clock.getElapsedTime(),formation=Math.min(1,t/8.2);
+ bouquet.scale.setScalar(.08+.92*(1-Math.pow(1-formation,3)));
+ const angle=(t/22)*Math.PI*2;
+ camera.position.set(Math.sin(angle)*9.2,4.1+Math.sin(angle*2)*.12,Math.cos(angle)*9.2);
+ camera.lookAt(0,2.45,0);
+ renderer.render(scene,camera);
+ if(t<22.2)raf=requestAnimationFrame(animate);
+ else {camera.position.set(0,4.1,9.2);camera.lookAt(0,2.45,0);renderer.render(scene,camera)}
+}
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches)animate();else{bouquet.scale.setScalar(1);renderer.render(scene,camera)}
+window.addEventListener("pagehide",()=>cancelAnimationFrame(raf));
 })();
 </script></body></html>
