@@ -33,25 +33,24 @@ let chars=hit.kind==="petal"?"ebiiDEBRILIANI♡sayangku":hit.kind==="deep"?"♡e
 const ch=chars[(x*7+y*11+phrase++)%chars.length];const color=pick(palette[hit.kind],x*3+y*5+hit.layer);const seed=(x*92821+y*68917+idx*31)%997;const sx=((seed%41)-20)*2.8,sy=((Math.floor(seed/41)%37)-18)*2.5,delay=(idx%47)*12;
 html+='<span style="color:'+color+';--sx:'+sx+'px;--sy:'+sy+'px;--delay:'+delay+'ms">'+(ch===" "?"&nbsp;":ch)+'</span>';idx++}}
 art.innerHTML=html;
-const code=`// the bouquet is drawn with text characters
+const code=`// each character becomes one tiny part of the bouquet
 const W = 64, H = 58;
 const words = "DEBRI LIANI ebii sayangku ♡";
 
-function roseAt(x, y, cx, cy) {
-  // arrange petals around each rose centre
-  for (let k = 0; k < 9; k++) {
-    const angle = k * Math.PI * 2 / 9;
-    if (insidePetal(x, y, cx, cy, angle)) {
-      return "petal";
-    }
-  }
-  return "rose centre";
+function ellipse(x, y, cx, cy, rx, ry) {
+  const dx = x - cx, dy = y - cy;
+  return dx*dx/(rx*rx) + dy*dy/(ry*ry) <= 1;
 }
 
-function formBouquet() {
-  // colour every character, then gather it into place
-  art.innerHTML = makeTextMosaic(W, H, words);
-}`;
+function roseAt(x, y, cx, cy) {
+  // nine petals gather around the centre
+  for (let k = 0; k < 9; k++) {
+    const angle = k * Math.PI * 2 / 9;
+    // each petal is placed around its rose
+  }
+}
+
+art.innerHTML = html; // letters bloom into a bouquet`;
 let pos=0;const codeEl=document.getElementById("code"),status=document.getElementById("status");
 const timer=setInterval(()=>{pos=Math.min(pos+3,code.length);codeEl.textContent=code.slice(0,pos);if(pos>=code.length){clearInterval(timer);status.textContent="● blooming for ebii"}},23);
 </script></body></html>
