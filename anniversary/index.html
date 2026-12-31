@@ -14,151 +14,40 @@
 <section class="panel codepanel"><div class="bar"><span>bouquet.py</span><span id="status" class="status">● writing a little something…</span></div><pre class="code" id="code"></pre></section>
 <section class="letter"><h2>Hei, ebii…</h2><p>Aku mungkin nggak selalu pandai merangkai kata, jadi kali ini aku coba merangkainya jadi sesuatu yang bisa kamu lihat. Tiga mawar ini sederhana, tapi setiap bagiannya kubuat pelan-pelan sambil memikirkan kamu. Semoga sesederhana ini pun bisa bikin kamu tersenyum. Jangan lupa bahagia, ya, ebii. Kalau harimu sedang berat, semoga kamu selalu ingat kalau ada seseorang yang senang sekali punya kamu di hidupnya. ♡</p><div class="sign">— dari aku, yang sayang kamu.</div></section><footer>made slowly, with lots of love · for ebii ♡</footer>
 </main>
-<script>
-(()=>{
-const canvas=document.getElementById("mosaic"),ctx=canvas.getContext("2d");
-if(!ctx)return;
-const W=100,H=84,light=[-.45,-.6,.66],TAU=Math.PI*2;
-const palette={
- petal:["#f8d4df","#f0a9bf","#df789a","#c85d82","#ffdce6"],
- inner:["#ffe0e9","#f3a2bc","#d65d86","#a93e67"],
- core:["#ffd477","#f5ad55","#bd5b55"],
- leaf:["#b6d49a","#7da66e","#4f805d"],
- stem:["#8cad70","#527d59"],
- paper:["#f5dfd1","#dfb9b1","#b98189"],
- ribbon:["#f5b8ca","#d87898"]
-};
-const glyph={petal:"DEBRILIANI♡ebii*+",inner:"♡ebii·sayang",core:"✿♡*",leaf:"sayangku·x",stem:"i|l/",paper:"DEBRILIANI♡",ribbon:"♡"};
-const points=[];
-function add(x,y,z,type,phase,normal=[0,0,1],seed=0){
- if(x<1||x>99||y<1||y>83)return;
- const dot=Math.max(0,normal[0]*light[0]+normal[1]*light[1]+normal[2]*light[2]);
- const lum=.56+.58*dot;
- const paletteIndex=((Math.trunc(seed)%palette[type].length)+palette[type].length)%palette[type].length;
- const base=palette[type][paletteIndex];
- const hex=parseInt(base.slice(1),16),rgb=[hex>>16&255,hex>>8&255,hex&255].map(v=>Math.max(0,Math.min(255,Math.round(v*lum))));
- points.push({x,y,z,type,phase,color:"rgb("+rgb.join(",")+")",seed,nx:normal[0],ny:normal[1]});
+<script>(()=>{
+const canvas=document.getElementById("mosaic"),ctx=canvas?.getContext("2d");if(!ctx)return;
+const W=120,H=152,TAU=Math.PI*2,points=[];
+const colors={petal:["#f8dce7","#efb0c5","#db7899","#bd557d","#ffe7ee"],inner:["#ffe5ed","#f3b1c6","#d86d91","#a9446b"],core:["#ffe0a1","#f7bb65","#c87557"],leaf:["#b9d6a1","#7eaa70","#4d795a"],stem:["#9ab77c","#547a59"],paper:["#f4e2d7","#d9b6ad","#b77e89"],ribbon:["#f5bfd0","#d9799a"]};
+const words={petal:"DEBRILIANI♡ebii·",inner:"ebii♡sayang",core:"♡✿*",leaf:"ebii·",stem:"i|/",paper:"DEBRI♡",ribbon:"♡"};
+const light=norm([-.45,-.62,.72]);
+function norm(v){const l=Math.hypot(...v)||1;return v.map(a=>a/l)}
+function add(x,y,z,type,phase,n=[0,0,1],seed=0){if(x < -47||x>47||y < -63||y>64)return;const d=Math.max(0,n[0]*light[0]+n[1]*light[1]+n[2]*light[2]),shade=.55+.58*d,pal=colors[type],base=pal[((seed%pal.length)+pal.length)%pal.length],h=parseInt(base.slice(1),16),rgb=[h>>16&255,h>>8&255,h&255].map(v=>Math.max(0,Math.min(255,Math.round(v*shade))));points.push({x,y,z,type,phase,seed,color:"rgb("+rgb.join(",")+")"})}
+function petal(cx,cy,angle,len,width,z,phase,kind="petal",seed=0,curve=1){const ca=Math.cos(angle),sa=Math.sin(angle);for(let i=0;i<=18;i++){const u=i/18,shape=Math.pow(Math.sin(Math.PI*u),.72);for(let j=-5;j<=5;j++){const v=j/5,half=width*shape*(.86+.14*Math.cos(u*Math.PI)),along=len*u,across=half*v,x=cx+along*ca-across*sa,y=cy+along*sa+across*ca,dome=Math.sqrt(Math.max(0,1-v*v)),curl=curve*(2.4*Math.sin(Math.PI*u)+2.1*v*v),zz=z+curl+3.8*dome*Math.sin(Math.PI*u)+.7*(1-v*v),n=norm([-.55*(u-.48)*ca-.7*v*sa,-.55*(u-.48)*sa+.7*v*ca,.8]);add(x,y,zz,kind,phase+u*.11+Math.abs(v)*.025,n,seed+i*13+j*3)}}}
+function leaf(x1,y1,x2,y2,w,phase,seed=0){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L;for(let i=0;i<=20;i++){const u=i/20,half=w*Math.pow(Math.sin(Math.PI*u),.85);for(let j=-5;j<=5;j++){const v=j/5,x=x1+dx*u+nx*half*v,y=y1+dy*u+ny*half*v,z=2+3.4*(1-v*v)*Math.sin(Math.PI*u);add(x,y,z,"leaf",phase+u*.1,norm([nx*v*.65,ny*v*.65,.9]),seed+i+j)}}}
+function stem(x1,y1,x2,y2,phase,seed=0){for(let i=0;i<=48;i++){const t=i/48;add(x1+(x2-x1)*t,y1+(y2-y1)*t,1.1,"stem",phase+t*.08,[0,0,1],seed+i)}}
+function ribbonLoop(cx,cy,side,phase){for(let i=0;i<=30;i++){const t=i/30,a=t*Math.PI*2,x=cx+side*(2.5+5*Math.sin(a)),y=cy+2.6*Math.cos(a);add(x,y,8+1.2*Math.sin(a),"ribbon",phase+t*.05,[0,0,1],i)}}
+function rose(cx,cy,r,phase,id){
+ for(let k=0;k<9;k++){const a=-Math.PI/2+k*TAU/9+id*.13;petal(cx,cy,a,r*1.03,r*.39,7+(k%3)*.35,phase+.04,"petal",k+id*9,.95)}
+ for(let k=0;k<7;k++){const a=-Math.PI/2+k*TAU/7+id*.27+.22;petal(cx+Math.cos(a)*1.1,cy+Math.sin(a)*1.1,a,r*.67,r*.29,12+(k%2),phase+.24,"inner",k+31+id*7,1.2)}
+ for(let k=0;k<5;k++){const a=k*TAU/5+id*.4;petal(cx+Math.cos(a)*.7,cy+Math.sin(a)*.7,a,r*.34,r*.2,17+k*.28,phase+.43,"inner",k+71+id*5,1.45)}
+ for(let k=0;k<9;k++){const a=k*TAU/9;add(cx+Math.cos(a)*1.1,cy+Math.sin(a)*1.1,21,"core",phase+.58,[0,0,1],k+id)}
+ for(let k=0;k<6;k++){const a=k*TAU/6;petal(cx+Math.cos(a)*2,cy+Math.sin(a)*2,a,5.2,1.5,3,phase+.05,"leaf",k+90,.25)}
 }
-function petal(cx,cy,angle,len,width,z0,phase,index){
- const ca=Math.cos(angle),sa=Math.sin(angle),steps=14;
- for(let si=0;si<=steps;si++){
-  const s=si/steps;
-  for(let vi=-5;vi<=5;vi++){
-   const v=vi/5,w=width*Math.pow(Math.max(0,Math.sin(Math.PI*s)),.72);
-   const along=len*s,across=w*v;
-   const x=cx+along*ca-across*sa,y=cy+along*sa+across*ca;
-   const dome=Math.sqrt(Math.max(0,1-v*v));
-   const z=z0+5.8*Math.sin(Math.PI*s)*dome+2.6*(1-v*v)+index*.22;
-   const nx=-.52*(s-.48)*ca-.65*v*sa,ny=-.52*(s-.48)*sa+.65*v*ca;
-   add(x,y,z,"petal",phase+index*.035,[nx,ny,Math.sqrt(Math.max(.12,1-nx*nx-ny*ny))],si+vi+index);
-  }
- }
+function wrapper(){
+ for(let iy=0;iy<=36;iy++){const t=iy/36,y=17+t*43,half=7+18*t;for(let ix=-18;ix<=18;ix++){const v=ix/18,x=50+v*half,fold=Math.cos(v*8+t*2.1),z=-3+Math.abs(fold)*2.8+2*(1-v*v);add(x,y,z,"paper",.72+t*.23,[fold*.35,-.3,.88],iy+ix)}}
+ for(let s of [-1,1])for(let i=0;i<=34;i++){const t=i/34,x=50+s*(7+18*t),y=18+43*t;add(x,y,2+t*2,"paper",.78+t*.18,[s*.4,-.25,.85],i+s*4);add(x-s*2,y-1,3+t,"paper",.8+t*.18,[s*.3,-.2,.9],i+30)}
+ for(let i=0;i<=24;i++){const t=i/24;add(50-12*t,57+10*t,5,"ribbon",.9+t*.06,[0,0,1],i);add(50+12*t,57+10*t,5,"ribbon",.9+t*.06,[0,0,1],i+25)}
+ ribbonLoop(50,58,-1,1.02);ribbonLoop(50,58,1,1.02)
 }
-function line(x1,y1,x2,y2,width,z,type,phase){
- const n=Math.ceil(Math.hypot(x2-x1,y2-y1)*1.6);
- for(let i=0;i<=n;i++){
-  const t=i/n,x=x1+(x2-x1)*t,y=y1+(y2-y1)*t;
-  for(let j=-width;j<=width;j++)add(x-j*(y2-y1)/Math.hypot(x2-x1,y2-y1),y+j*(x2-x1)/Math.hypot(x2-x1,y2-y1),z,type,phase,[0,0,1],i+j);
- }
-}
-function leaf(x1,y1,x2,y2,w,phase,flip=1){
- const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L;
- for(let i=0;i<=18;i++){
-  const s=i/18,half=w*Math.sin(Math.PI*s);
-  for(let j=-4;j<=4;j++){
-   const v=j/4,x=x1+dx*s+nx*half*v,y=y1+dy*s+ny*half*v;
-   const z=1+3*(1-v*v)*Math.sin(Math.PI*s);
-   add(x,y,z,"leaf",phase,[nx*v*.7,ny*v*.7,.8],i+j);
-  }
- }
-}
-function wrap(){
- for(let y=55;y<80;y+=.8){
-  const half=18-(y-55)*.68;
-  for(let x=50-half;x<=50+half;x+=.8){
-   const fold=Math.cos((x-50)*.42+(y-55)*.16);
-   add(x,y, -2+Math.abs(fold)*1.5,"paper",.72,[fold*.3,-.3,.85],Math.floor(x+y));
-  }
- }
- // folded overlapping paper flaps
- for(let i=0;i<2;i++){
-  const sign=i?1:-1;
-  for(let t=0;t<1;t+=.025){
-   const x=50+sign*(3+13*t),y=58+16*t;
-   for(let v=-1;v<=1;v+=.5)add(x+v*1.3,y-v*.7,1+v,"paper",.9,[sign*.4,-.3,.8],i*7+Math.round(t*30));
-  }
- }
- line(47,67,53,67,2,4,"ribbon",1.25);
-}
-const flowers=[{x:28,y:25,r:1.0},{x:50,y:17,r:1.08},{x:72,y:25,r:.98}];
-flowers.forEach((f,fi)=>{
- // Six curved, overlapping petals per flower; alternating depth creates a layered rose.
- for(let k=0;k<6;k++){
-  const a=-Math.PI/2+k*TAU/6+(fi===1?.12:0);
-  petal(f.x,f.y,a,10.8*f.r,5.2*f.r,7+k*.16,.10+fi*.18,k);
- }
- // Inner curled petals form a smaller spiral instead of a flat flower disc.
- for(let k=0;k<5;k++){
-  const a=k*TAU/5+fi*.4;
-  petal(f.x+Math.cos(a)*1.5,f.y+Math.sin(a)*1.5,a,5.1,2.8,15+k*.25,.48+fi*.16,k+3);
- }
- for(let k=0;k<7;k++){
-  const a=k*TAU/7;
-  add(f.x+Math.cos(a)*1.25,f.y+Math.sin(a)*1.25,20,"core",.7+fi*.1,[0,0,1],k);
- }
- line(f.x,f.y+8,50,64,1,0,"stem",.48);
-});
-leaf(39,44,28,39,3.2,.62);leaf(43,50,34,48,2.8,.7);
-leaf(61,44,73,38,3.2,.62);leaf(57,50,66,48,2.8,.7);
-leaf(48,43,44,36,2.3,.7);
-wrap();
-// A few delicate sepals under each bloom.
-flowers.forEach((f,i)=>{for(let k=0;k<5;k++){const a=k*TAU/5;leaf(f.x+Math.cos(a)*3,f.y+Math.sin(a)*3,f.x+Math.cos(a)*7,f.y+Math.sin(a)*7,1.15,.5+i*.1);}});
-const grid=Array.from({length:H},()=>Array(W).fill(null));
-for(const p of points){
- const x=Math.round(p.x),y=Math.round(p.y),old=grid[y]?.[x];
- if(!old||p.z>old.z)grid[y][x]=p;
-}
-const ordered=points.slice().sort((a,b)=>a.z-b.z);
-function draw(progress){
- const width=Math.max(260,canvas.getBoundingClientRect().width),dpr=Math.min(window.devicePixelRatio||1,1.25),height=width*H/W;
- canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);canvas.style.height=height+"px";
- ctx.setTransform(dpr*width/W,0,0,dpr*width/W,0,0);ctx.clearRect(0,0,W,H);
- ctx.font='1.18px "Courier New",monospace';ctx.textAlign="center";ctx.textBaseline="middle";
- for(const p of ordered){
-  const delay=p.phase+(p.seed%9)*.008,t=Math.max(0,Math.min(1,(progress-delay)/.55));if(t<=0)continue;
-  const ease=1-Math.pow(1-t,3);
-  const x=p.x,y=p.y;
-  const ch=glyph[p.type][Math.abs(p.seed*7+Math.floor(p.x*3)+Math.floor(p.y*5))%glyph[p.type].length];
-  const alpha=Math.min(1,t*2.8);ctx.globalAlpha=alpha;
-  if(p.type==="petal"||p.type==="inner"||p.type==="core"){
-   // Character-sized side wall and a curved light-to-shadow face create the volume.
-   ctx.fillStyle="#54243b";ctx.fillText(ch,x+.55,y+.62);
-   ctx.fillStyle="#8e3d5b";ctx.fillText(ch,x+.30,y+.34);
-   ctx.fillStyle=p.color;ctx.fillText(ch,x,y);
-   ctx.globalAlpha=alpha*.48;ctx.fillStyle="#fff0f5";ctx.fillText(ch,x-.17,y-.20);
-  }else{ctx.fillStyle=p.color;ctx.fillText(ch,x,y);}
- }
- ctx.globalAlpha=1;
-}
-let start=0,last=0;
-function frame(now){if(!start)start=now;const elapsed=now-start;if(now-last>33){draw(Math.min(1,elapsed/9000));last=now;}if(elapsed<9100)requestAnimationFrame(frame);else draw(1);}
-draw(1);if(!matchMedia("(prefers-reduced-motion: reduce)").matches){draw(0);requestAnimationFrame(frame);}
-const code=`# a bouquet shaped from tiny characters
-name = "DEBRI LIANI"
-nickname = "ebii"
-
-for rose in [left, center, right]:
-    layer_six_curved_petals(rose)
-    curl_the_inner_petals(rose)
-    shade_each_surface_from_the_light()
-
-weave_the_stems()
-unfold_the_leaves()
-wrap_in_soft_paper()
-
-bloom_for("ebii")  # ♡`;
-const el=document.getElementById("code"),status=document.getElementById("status");let i=0;
-const timer=setInterval(()=>{i=Math.min(i+2,code.length);el.textContent=code.slice(0,i);if(i>=code.length){clearInterval(timer);status.textContent="● three roses · resting"}},42);
-})();
-</script></body></html>
+const blooms=[{x:31,y:-34,r:14,phase:.08},{x:50,y:-43,r:15.5,phase:.02},{x:69,y:-34,r:14,phase:.13}];
+blooms.forEach((b,i)=>{rose(b.x,b.y,b.r,b.phase,i);stem(b.x,b.y+10,50,57,.43+i*.04,i*20)});
+leaf(42,-1,24,-12,5,.5,1);leaf(43,13,29,4,4.2,.56,2);leaf(58,1,78,-13,5,.5,3);leaf(57,14,72,6,4.3,.57,4);leaf(48,-1,43,-17,3.1,.52,5);leaf(54,-2,59,-17,3.1,.54,6);
+wrapper();
+for(const [x,y] of [[18,-21],[82,-22],[23,-47],[77,-48],[39,-54],[61,-55]])for(let k=0;k<5;k++){const a=k*TAU/5;add(x+Math.cos(a)*1.3,y+Math.sin(a)*1.3,8,"core",.35,[0,0,1],k)}
+const ordered=points.slice().sort((a,b)=>a.z-b.z),depth=Array.from({length:H},()=>Array(W).fill(-1e9)),grid=Array.from({length:H},()=>Array(W).fill(null));
+for(const p of ordered){const x=Math.round(p.x+50),y=Math.round(p.y+68);if(x<0||x>=W||y<0||y>=H)continue;if(p.z>=depth[y][x]){depth[y][x]=p.z;grid[y][x]=p}}
+function draw(progress){const width=Math.max(280,canvas.getBoundingClientRect().width),dpr=Math.min(devicePixelRatio||1,1.5),height=width*H/W;canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);canvas.style.height=height+"px";ctx.setTransform(dpr*width/W,0,0,dpr*width/W,0,0);ctx.clearRect(0,0,W,H);ctx.font='0.88px "Courier New",monospace';ctx.textAlign="center";ctx.textBaseline="middle";for(let y=0;y<H;y++)for(let x=0;x<W;x++){const p=grid[y][x];if(!p)continue;const delay=p.phase+(p.seed%11)*.004,t=Math.max(0,Math.min(1,(progress-delay)/.38));if(t<=0)continue;const chars=words[p.type],ch=chars[Math.abs(p.seed*11+x*7+y*3)%chars.length];ctx.globalAlpha=Math.min(1,t*3);if(p.type==="petal"||p.type==="inner"||p.type==="core"){ctx.fillStyle="#54273b";ctx.fillText(ch,x+.42,y+.5);ctx.fillStyle="#9a4b68";ctx.fillText(ch,x+.2,y+.25)}ctx.fillStyle=p.color;ctx.fillText(ch,x,y)}ctx.globalAlpha=1}
+let start=0,last=0;function frame(now){if(!start)start=now;const elapsed=now-start;if(now-last>30){draw(Math.min(1,elapsed/7600));last=now}if(elapsed<7700)requestAnimationFrame(frame);else draw(1)}draw(0);requestAnimationFrame(frame);
+const code=["# a small bouquet, built one glyph at a time",'name = "DEBRI LIANI"','nickname = "ebii"',"","shape_rose_petals_in_three_layers()","curl_the_inner_petals_toward_the_heart()","shade_curved_surfaces_with_soft_light()","","weave_stems_and_sculpt_the_leaves()","fold_the_paper_around_the_stems()","tie_a_ribbon_for_ebii()","","bloom_for_ebii()  # ♡"].join("\n");
+const el=document.getElementById("code"),status=document.getElementById("status");if(el&&status){let i=0;const timer=setInterval(()=>{i=Math.min(i+2,code.length);el.textContent=code.slice(0,i);if(i>=code.length){clearInterval(timer);status.textContent="● three roses · made for ebii"}},36)}
+})();</script></body></html>
