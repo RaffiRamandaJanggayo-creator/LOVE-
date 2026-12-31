@@ -87,7 +87,37 @@ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
  points.push({x,y,ch:glyph[h%glyph.length],color:palette[colIndex],
   sx:source.x+(h%7-3)*.6,sy:source.y+(h%5-2)*.5,
   depth:(q.kind==="petal"||q.kind==="inner"||q.kind==="core" ? Math.sqrt(Math.max(0,1-Math.pow(Math.hypot(x-source.x,y-source.y)/12,2)))*7+(q.flower===0?-2:q.flower===2?2:0) : q.kind==="wrap"?Math.max(0,(y-56)*.18):q.kind==="leaf"?2:0),
+  nx:(q.kind==="petal"||q.kind==="inner"||q.kind==="core")?(x-source.x)/12:(x-50)/22,
+  ny:(q.kind==="petal"||q.kind==="inner"||q.kind==="core")?(y-source.y)/12:(y-63)/20,
+  kind:q.kind,flower:q.flower??-1,
   delay:(q.kind==="petal"||q.kind==="inner"||q.kind==="core"?(q.flower||0)*.16: .45)+(h%100)/100*.35});
+}
+function hexRgb(hex){
+ const n=parseInt(hex.slice(1),16);
+ return [(n>>16)&255,(n>>8)&255,n&255];
+}
+const depthGrid=new Float32Array(W*H).fill(-999);
+for(const p of points){
+ const ix=Math.round(p.x),iy=Math.round(p.y);
+ if(ix>=0&&ix<W&&iy>=0&&iy<H)depthGrid[iy*W+ix]=Math.max(depthGrid[iy*W+ix],p.depth||0);
+}
+for(const p of points){
+ const ix=Math.round(p.x),iy=Math.round(p.y),d=p.depth||0;
+ let rim=0;
+ for(const [ox,oy] of [[-1,0],[1,0],[0,-1],[0,1]]){
+  const xx=ix+ox,yy=iy+oy;
+  if(xx>=0&&xx<W&&yy>=0&&yy<H){
+   const nd=depthGrid[yy*W+xx];
+   if(nd>-900&&d-nd>1.2)rim=Math.max(rim,Math.min(.32,(d-nd)*.055));
+  }
+ }
+ const nx=Math.max(-.9,Math.min(.9,p.nx*.62)),ny=Math.max(-.9,Math.min(.9,p.ny*.62));
+ const nz=Math.sqrt(Math.max(.08,1-nx*nx-ny*ny));
+ const diffuse=Math.max(0,nx*(-.45)+ny*(-.60)+nz*.66);
+ const light=.68+.52*diffuse-rim;
+ const rgb=hexRgb(p.color).map(v=>Math.max(0,Math.min(255,Math.round(v*light))));
+ p.lit="rgb("+rgb.join(",")+")";
+ p.rim=rim;
 }
 function draw(progress){
  const width=Math.max(260,canvas.getBoundingClientRect().width),dpr=Math.min(devicePixelRatio||1,1.25),height=width*H/W;
@@ -100,29 +130,24 @@ function draw(progress){
   const e=1-Math.pow(1-t,3);
   ctx.globalAlpha=Math.min(1,t*2.4);ctx.fillStyle=p.color;
   const bx=p.x+(p.sx-p.x)*(1-e),by=p.y+(p.sy-p.y)*(1-e);
-  // 2D character bouquet with a visible raised/rounded petal illusion.
-  // The glyphs stay in the same flat composition; only their light and edge depth change.
-  const dx=bx-50,dy=by-42,z=(p.depth||0);
-  const px=50+dx,py=42+dy;
-  const isFlower=z>0 && (p.color[0]==="#" );
+  // Text remains 2D; layered shading and depth-buffer rims round the petals.
+  const px=bx,py=by,z=(p.depth||0),lift=Math.max(0,Math.min(1,z/7));
+  const isFlower=p.kind==="petal"||p.kind==="inner"||p.kind==="core";
   if(isFlower){
-   const lift=Math.min(1,z/7);
-   // Soft dark edge below-right gives each character a little thickness.
-   ctx.globalAlpha*=.48;
-   ctx.fillStyle="#54283b";
-   ctx.fillText(p.ch,px+.24,py+.30);
-   // Upper-left glint and the main glyph create a rounded, lit surface.
-   ctx.globalAlpha=Math.min(1,t*2.4)*(.18+.22*lift);
-   ctx.fillStyle="#fff0f4";
-   ctx.fillText(p.ch,px-.17,py-.19);
+   ctx.globalAlpha=Math.min(1,t*2.4)*(.42+p.rim);
+   ctx.fillStyle="#4b2035";
+   ctx.fillText(p.ch,px+.34,py+.42);
+   ctx.globalAlpha=Math.min(1,t*2.4)*(.15+.20*lift);
+   ctx.fillStyle="#fff1f5";
+   ctx.fillText(p.ch,px-.22,py-.24);
    ctx.globalAlpha=Math.min(1,t*2.4);
-   ctx.fillStyle=p.color;
-   ctx.shadowColor="rgba(35,10,24,.28)";
-   ctx.shadowBlur=.35+.55*lift;
+   ctx.fillStyle=p.rim>.05?"#9d526b":p.lit;
+   ctx.shadowColor="rgba(30,8,20,.38)";
+   ctx.shadowBlur=.45+.65*lift;
    ctx.fillText(p.ch,px,py);
    ctx.shadowBlur=0;
   }else{
-   ctx.fillStyle=p.color;
+   ctx.fillStyle=p.lit;
    ctx.fillText(p.ch,px,py);
   }
  }
