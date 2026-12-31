@@ -86,10 +86,14 @@ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
  const source=q.kind==="leaf"||q.kind==="stem"||q.kind==="wrap"||q.kind==="ribbon"?{x:50,y:63}:roses[q.flower??1];
  points.push({x,y,ch:glyph[h%glyph.length],color:palette[colIndex],
   sx:source.x+(h%7-3)*.6,sy:source.y+(h%5-2)*.5,
-  depth:(q.flower===0?-10:q.flower===2?10:0)+(q.kind==="petal"?Math.sin((q.angle||0))*3:0),
+  // Give each rose a shallow domed surface so its reverse side is visible during the orbit.
+  depth:(q.flower===0?-5:q.flower===2?5:0)+
+   (q.kind==="petal"?Math.cos((q.angle||0)*2)*5:0)+
+   (q.kind==="inner"?Math.cos((q.angle||0))*3:0)+
+   (q.kind==="wrap"?(y-66)*.22:0),
   delay:(q.kind==="petal"||q.kind==="inner"||q.kind==="core"?(q.flower||0)*.16: .45)+(h%100)/100*.35});
 }
-function draw(progress){
+function draw(progress,orbit){
  const width=Math.max(260,canvas.getBoundingClientRect().width),dpr=Math.min(devicePixelRatio||1,1.25),height=width*H/W;
  const pw=Math.round(width*dpr),ph=Math.round(height*dpr);
  if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph;canvas.style.height=height+"px"}
@@ -100,31 +104,33 @@ function draw(progress){
   const e=1-Math.pow(1-t,3);
   ctx.globalAlpha=Math.min(1,t*2.4);ctx.fillStyle=p.color;
   const bx=p.x+(p.sx-p.x)*(1-e),by=p.y+(p.sy-p.y)*(1-e);
-  // The bouquet makes one slow turn as its letters settle into place.
-  const angle=0;
-  // Camera orbits around the bouquet; the flower geometry itself stays fixed.
-  const yaw=-0.62*(1-Math.min(1,progress));
-  const pitch=0.10*(1-Math.min(1,progress));
+  // The bouquet stays fixed. Only the virtual camera moves through a full 360° orbit.
+  const yaw=orbit;
   const dx=bx-50,dy=by-42;
   const z=(p.depth||0);
   const ca=Math.cos(yaw),sa=Math.sin(yaw);
   const cameraX=dx*ca-z*sa;
   const cameraZ=dx*sa+z*ca;
-  const tiltedY=dy*Math.cos(pitch)-cameraZ*Math.sin(pitch);
   const perspective=250/(250+cameraZ);
-  const zoom=0.92+0.08*Math.min(1,progress);
-  ctx.fillText(p.ch,50+cameraX*perspective*zoom,42+tiltedY*perspective*zoom);
+  const zoom=0.96;
+  ctx.fillText(p.ch,50+cameraX*perspective*zoom,42+dy*perspective*zoom);
  }
  ctx.globalAlpha=1;
 }
 let start=0,last=0;
 function frame(now){
- if(!start)start=now;const elapsed=now-start;
- if(now-last>=33){draw(Math.min(1,elapsed/8200));last=now}
- if(elapsed<8300)requestAnimationFrame(frame);else draw(1);
+ if(!start)start=now;
+ const elapsed=now-start;
+ const formation=Math.min(1,elapsed/8200);
+ const orbitDuration=14000;
+ const orbitProgress=Math.max(0,Math.min(1,(elapsed-8200)/orbitDuration));
+ const orbitAngle=orbitProgress*Math.PI*2;
+ if(now-last>=33){draw(formation,orbitAngle);last=now}
+ if(elapsed<8200+orbitDuration)requestAnimationFrame(frame);
+ else draw(1,Math.PI*2);
 }
-draw(1);
-if(!matchMedia("(prefers-reduced-motion: reduce)").matches){draw(0);requestAnimationFrame(frame)}
+draw(1,0);
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches){draw(0,0);requestAnimationFrame(frame)}
 const code=`# three roses, formed one character at a time
 name = "DEBRI LIANI"
 nickname = "ebii"
