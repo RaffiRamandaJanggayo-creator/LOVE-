@@ -100,14 +100,31 @@ function draw(progress){
   const e=1-Math.pow(1-t,3);
   ctx.globalAlpha=Math.min(1,t*2.4);ctx.fillStyle=p.color;
   const bx=p.x+(p.sx-p.x)*(1-e),by=p.y+(p.sy-p.y)*(1-e);
-  // Keep the original text-art style; add subtle depth and shading, with no orbit.
+  // 2D character bouquet with a visible raised/rounded petal illusion.
+  // The glyphs stay in the same flat composition; only their light and edge depth change.
   const dx=bx-50,dy=by-42,z=(p.depth||0);
-  const perspective=1+z*.0018;
-  ctx.fillStyle=p.color;
-  ctx.shadowColor="rgba(80,25,48,.24)";
-  ctx.shadowBlur=.55;
-  ctx.fillText(p.ch,50+dx*perspective,42+dy*perspective-z*.10);
-  ctx.shadowBlur=0;
+  const px=50+dx,py=42+dy;
+  const isFlower=z>0 && (p.color[0]==="#" );
+  if(isFlower){
+   const lift=Math.min(1,z/7);
+   // Soft dark edge below-right gives each character a little thickness.
+   ctx.globalAlpha*=.48;
+   ctx.fillStyle="#54283b";
+   ctx.fillText(p.ch,px+.24,py+.30);
+   // Upper-left glint and the main glyph create a rounded, lit surface.
+   ctx.globalAlpha=Math.min(1,t*2.4)*(.18+.22*lift);
+   ctx.fillStyle="#fff0f4";
+   ctx.fillText(p.ch,px-.17,py-.19);
+   ctx.globalAlpha=Math.min(1,t*2.4);
+   ctx.fillStyle=p.color;
+   ctx.shadowColor="rgba(35,10,24,.28)";
+   ctx.shadowBlur=.35+.55*lift;
+   ctx.fillText(p.ch,px,py);
+   ctx.shadowBlur=0;
+  }else{
+   ctx.fillStyle=p.color;
+   ctx.fillText(p.ch,px,py);
+  }
  }
  ctx.globalAlpha=1;
 }
