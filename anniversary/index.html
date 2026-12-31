@@ -3,141 +3,93 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#080909">
+<meta name="theme-color" content="#090909">
 <title>Untuk Debri Liani ♡</title>
 <style>
-:root{color-scheme:dark;--gold:#edbd58;--pink:#e8a9c4}
-*{box-sizing:border-box}html{background:#080909;scroll-behavior:smooth}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 34%,#1b1710 0,#0b0c0b 50%,#070808 100%);color:#eee9df;font-family:Georgia,serif}
-main{width:min(100%,850px);margin:auto;padding:28px 12px 48px}
-header{text-align:center;margin:5px auto 24px}.kicker{font:10px ui-monospace,monospace;letter-spacing:.2em;color:#b9a77d;text-transform:uppercase}
-h1{font-size:clamp(27px,6vw,44px);font-weight:400;margin:10px 0 6px;color:#f3e7d1}h1 span{color:var(--gold)}
-.sub{font:12px/1.7 ui-monospace,monospace;color:#aaa69c;margin:0}
-.frame{border:1px solid #393329;border-radius:12px;background:#0b0c0b;box-shadow:0 20px 65px #0009;overflow:hidden}
-.bar{height:38px;border-bottom:1px solid #292720;display:flex;align-items:center;justify-content:space-between;padding:0 13px;color:#b7b0a3;font:10px ui-monospace,monospace}
-.dots{color:#d7ae62;letter-spacing:5px}
-#bouquet{margin:0;padding:14px 0 3px;text-align:center;white-space:pre;overflow:hidden;font-family:"Courier New",monospace;font-size:clamp(3px,.88vw,7px);line-height:1.12;letter-spacing:0;font-weight:700;font-variant-ligatures:none}
-.note{text-align:center;margin:12px 8px 18px;color:#bdb5a8;font:11px/1.7 ui-monospace,monospace}.note strong{color:#eac16e;font-weight:500}
-.codeframe{margin-top:14px}.codebody{margin:0;padding:14px 13px 18px;min-height:190px;max-height:330px;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;color:#b5b9b0;font:clamp(10px,2.6vw,12px)/1.8 ui-monospace,monospace}
-.comment{color:#818d7d}.kw{color:#d9bb78}.str{color:#b8d39d}.fn{color:#e5a9c5}
-.letter{max-width:680px;margin:30px auto 0;padding:22px 19px;border-top:1px solid #393329;border-bottom:1px solid #393329}
-.letter h2{font-size:clamp(25px,5.5vw,34px);font-weight:400;color:#e9bd68;margin:0 0 13px}
-.letter p{font-size:clamp(15px,3.8vw,18px);line-height:1.9;color:#e0d9cd;margin:0}
-.sign{text-align:right;margin-top:16px;color:#e8bd68;font-style:italic}
-footer{text-align:center;color:#77766e;font:10px ui-monospace,monospace;margin:25px 0 0}
-@media(max-width:390px){main{padding-left:8px;padding-right:8px}#bouquet{font-size:3px}}
-@media(min-width:650px){main{padding-top:40px}.letter{padding:30px 34px}}
+*{box-sizing:border-box}html{background:#090909}
+body{margin:0;background:radial-gradient(ellipse at 50% 25%,#211015 0,#0d0b0c 55%,#080808 100%);color:#eee7e3;font-family:Georgia,serif}
+main{width:min(100%,760px);margin:auto;padding:30px 12px 48px}
+header{text-align:center;margin:8px 0 25px}.eyebrow{font:10px ui-monospace,monospace;letter-spacing:.22em;color:#bd9b83;text-transform:uppercase}
+h1{font-size:clamp(27px,6vw,43px);font-weight:400;margin:12px 0 7px}h1 span{color:#e9a5b7}
+.sub{font:12px/1.7 ui-monospace,monospace;color:#aaa0a0;margin:0}
+.panel{border:1px solid #4b343b;border-radius:13px;background:#100d10;overflow:hidden;box-shadow:0 18px 60px #0009}
+.bar{height:39px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #38272d;color:#bdaab0;font:11px ui-monospace,monospace}
+.dots{color:#e68eae;letter-spacing:5px}
+.art{margin:0;padding:20px 2px 5px;white-space:pre;overflow-x:auto;text-align:center;font:700 clamp(6px,1.75vw,12px)/1.12 "Courier New",monospace;letter-spacing:0;text-shadow:0 0 9px #e65d8c35}
+.rose{color:#e99ab2}.deep{color:#a94d6c}.light{color:#f3c1ce}.leaf{color:#77916c}.paper{color:#c9a78f}.ribbon{color:#e7b7c4}.name{color:#f0c1cc}
+.caption{text-align:center;padding:12px 8px 19px;color:#c7b1b8;font:12px/1.7 ui-monospace,monospace}.caption strong{color:#f0c0cc;font-weight:500}
+.codepanel{margin-top:15px}.code{margin:0;padding:16px 14px 20px;white-space:pre-wrap;overflow-wrap:anywhere;color:#c2c0bb;font:clamp(10px,2.7vw,13px)/1.8 ui-monospace,monospace;min-height:190px}
+.comment{color:#8b9b85}.keyword{color:#dfbd78}.string{color:#b6d2a1}.function{color:#e8a6bd}
+.letter{margin:29px auto 0;padding:23px 18px;border-top:1px solid #49333a;border-bottom:1px solid #49333a}
+.letter h2{font-size:clamp(25px,5vw,34px);font-weight:400;color:#e9a9bc;margin:0 0 13px}
+.letter p{font-size:clamp(15px,3.8vw,18px);line-height:1.9;color:#e4d9d9;margin:0}
+.sign{text-align:right;margin-top:16px;color:#e9a9bc;font-style:italic}
+footer{text-align:center;color:#887a7e;font:10px ui-monospace,monospace;margin:24px 0 0}
+@media(min-width:650px){main{padding-top:42px}.letter{padding:30px 34px}}
 </style>
 </head>
 <body><main>
-<header><div class="kicker">a little something made with love</div><h1>Untuk <span>Debri Liani</span> ♡</h1><p class="sub">aku bikin sesuatu kecil, khusus buat ebii.</p></header>
-<section class="frame">
-<div class="bar"><span class="dots">● ● ●</span><span>sunflowers.txt</span></div>
-<pre id="bouquet" aria-label="Buket bunga matahari dari karakter teks"></pre>
-<p class="note"><strong>DEBRI LIANI</strong> · bunga matahariku ♡</p>
+<header><div class="eyebrow">a little bouquet, made just for you</div><h1>Untuk <span>Debri Liani</span> ♡</h1><p class="sub">bukan bunga sungguhan, tapi kubuat dengan sepenuh hati.</p></header>
+<section class="panel">
+<div class="bar"><span class="dots">● ● ●</span><span>roses.txt</span></div>
+<pre class="art" aria-label="Buket tiga mawar yang dibentuk dari karakter teks">
+<span class="light">                  .-======-.                 .-======-.                  </span>
+<span class="rose">              .-==</span><span class="deep">##%%%%%%##</span><span class="rose">==-.</span>       <span class="rose">.-==</span><span class="deep">##%%%%%%##</span><span class="rose">==-.</span>
+<span class="rose">            .==</span><span class="deep">##%%@@@@@@@@%%##</span><span class="rose">==.</span>   <span class="rose">.==</span><span class="deep">##%%@@@@@@@@%%##</span><span class="rose">==.</span>
+<span class="rose">           /</span><span class="deep">##%%@@%%####%%@@%%##</span><span class="rose">\</span> <span class="rose">/</span><span class="deep">##%%@@%%####%%@@%%##</span><span class="rose">\</span>
+<span class="rose">          |</span><span class="deep">##%%@@##</span><span class="light">  .--.  </span><span class="deep">##@@%%##</span><span class="rose">|</span><span class="rose">|</span><span class="deep">##%%@@##</span><span class="light">  .--.  </span><span class="deep">##@@%%##</span><span class="rose">|</span>
+<span class="rose">          |</span><span class="deep">##%%@@</span><span class="light">  (    )  </span><span class="deep">@@%%##</span><span class="rose">|</span><span class="rose">|</span><span class="deep">##%%@@</span><span class="light">  (    )  </span><span class="deep">@@%%##</span><span class="rose">|</span>
+<span class="rose">           \</span><span class="deep">##%%@@</span><span class="light">  '--'  </span><span class="deep">@@%%##</span><span class="rose">/</span> <span class="rose">\</span><span class="deep">##%%@@</span><span class="light">  '--'  </span><span class="deep">@@%%##</span><span class="rose">/</span>
+<span class="rose">             '==</span><span class="deep">##%%@@@@@@@@%%##</span><span class="rose">=='</span>   <span class="rose">'==</span><span class="deep">##%%@@@@@@@@%%##</span><span class="rose">=='</span>
+<span class="rose">                '---======---'                 '---======---'</span>
+<span class="light">                         .-========-.</span>
+<span class="rose">                     .-==</span><span class="deep">##%%%%%%%%##</span><span class="rose">==-.</span>
+<span class="rose">                   .==</span><span class="deep">##%%@@@@@@@@%%##</span><span class="rose">==.</span>
+<span class="rose">                  /</span><span class="deep">##%%@@%%@@@@@@%%@@%%##</span><span class="rose">\</span>
+<span class="rose">                 |</span><span class="deep">##%%@@</span><span class="light">  .----.  </span><span class="deep">@@%%##</span><span class="rose">|</span>
+<span class="rose">                 |</span><span class="deep">##%%@@</span><span class="light"> (  ♡  ) </span><span class="deep">@@%%##</span><span class="rose">|</span>
+<span class="rose">                  \</span><span class="deep">##%%@@</span><span class="light"> '----' </span><span class="deep">@@%%##</span><span class="rose">/</span>
+<span class="rose">                    '==</span><span class="deep">##%%%%%%%%##</span><span class="rose">=='</span>
+<span class="rose">                       '--------'</span>
+<span class="leaf">              __/\__          __/\__          __/\__</span>
+<span class="leaf">             /  \/  \________/  \/  \________/  \/  \</span>
+<span class="leaf">                 \____/    \____/    \____/</span>
+<span class="leaf">                       \    |    /</span>
+<span class="leaf">                        \   |   /</span>
+<span class="paper">                     .---\  |  /---.</span>
+<span class="paper">                    /     \ | /     \</span>
+<span class="paper">                   /       \|/       \</span>
+<span class="paper">                  /         |         \</span>
+<span class="paper">                 /__________|__________\</span>
+<span class="ribbon">                       \   |   /</span>
+<span class="ribbon">                        \__♡__/</span>
+<span class="name">                   D E B R I   L I A N I</span>
+<span class="light">                         for ebii ♡</span>
+</pre>
+<p class="caption"><strong>tiga mawar untuk ebii</strong> · satu buket kecil dari aku ♡</p>
 </section>
-<section class="frame codeframe">
-<div class="bar"><span>sunflowers.py</span><span style="color:#d7b96e">● running · 30 fps</span></div>
-<pre class="codebody" id="code"></pre>
+<section class="panel codepanel">
+<div class="bar"><span>roses.py</span><span>● blooming</span></div>
+<pre class="code"><span class="comment"># merangkai sesuatu untuk Debri Liani</span>
+<span class="keyword">from</span> flowers <span class="keyword">import</span> Rose, Bouquet
+
+name = <span class="string">"DEBRI LIANI"</span>
+nickname = <span class="string">"ebii"</span>
+
+<span class="keyword">def</span> <span class="function">make_something_special</span>():
+    roses = [Rose(color=<span class="string">"pink"</span>) <span class="keyword">for</span> _ <span class="keyword">in</span> range(3)]
+    bouquet = Bouquet(roses)
+    bouquet.add_leaves()
+    bouquet.tie_with_ribbon()
+    <span class="keyword">return</span> bouquet
+
+<span class="comment"># bukan soal seberapa sempurna bunganya,</span>
+<span class="comment"># tapi siapa yang jadi alasan aku membuatnya. ♡</span></pre>
 </section>
 <section class="letter">
 <h2>Hei, ebii…</h2>
-<p>Aku tahu ini cuma buket bunga kecil yang kubuat lewat layar, tapi aku pengin ada sesuatu yang bisa bikin kamu senyum setiap kali melihatnya. Kalau bunga matahari selalu mencari cahaya, aku harap kamu juga selalu menemukan hal-hal baik di hari-harimu. Jangan lupa istirahat kalau capek, jangan terlalu keras sama diri sendiri, dan tetap jadi ebii yang aku kenal. Terima kasih sudah hadir. Aku senang bisa punya kamu. ♡</p>
-<div class="sign">— dari aku, yang sayang ebii.</div>
+<p>Aku nggak tahu harus bikin sesuatu yang seperti apa supaya bisa nunjukin betapa berharganya kamu buat aku. Jadi, aku coba bikin buket mawar kecil ini. Memang cuma tersusun dari karakter di layar, tapi setiap bagiannya kubuat sambil mikirin kamu. Semoga hari-harimu selalu punya alasan buat tersenyum, dan kalau suatu saat lagi capek, semoga kamu ingat kalau kamu nggak harus menghadapi semuanya sendirian. Aku senang kamu ada di sini, ebii. ♡</p>
+<div class="sign">— dari aku, yang selalu sayang kamu.</div>
 </section>
-<footer>made slowly, with lots of love · for ebii ♡</footer>
-</main>
-<script>
-(function(){
-const W=104,H=59;
-const cells=Array.from({length:H},()=>Array.from({length:W},()=>({ch:" ",color:""})));
-function put(x,y,ch,color){x=Math.round(x);y=Math.round(y);if(x>=0&&x<W&&y>=0&&y<H)cells[y][x]={ch:String(ch),color};}
-function stroke(x1,y1,x2,y2,ch,color){const n=Math.max(1,Math.ceil(Math.hypot(x2-x1,y2-y1)*2));for(let i=0;i<=n;i++){const t=i/n;put(x1+(x2-x1)*t,y1+(y2-y1)*t,ch,color);}}
-const blooms=[[18,15,7.4],[39,10,7.7],[62,12,7.8],[84,18,7.2],[29,29,7.8],[52,26,8.1],[75,31,7.5],[47,39,6.4]];
-const yellows=["#f3d477","#e6ae3f","#d9942e","#f8df91","#bd7926"];
-blooms.forEach(([cx,cy,r],k)=>{
-  // Petals: separate rounded radial lobes around a dark seed head.
-  for(let p=0;p<18;p++){
-    const a=p*Math.PI/9;
-    const px=cx+Math.cos(a)*r*.72,py=cy+Math.sin(a)*r*.72;
-    for(let yy=-2;yy<=2;yy++)for(let xx=-3;xx<=3;xx++){
-      const d=(xx*xx)/10+(yy*yy)/4;
-      if(d<=1.15)put(px+xx,py+yy,d<.35?"✿":(p%3===0?"*":"·"),yellows[(p+k+Math.abs(xx))%yellows.length]);
-    }
-  }
-  // Seed centre with a dense, textured disk.
-  for(let yy=-3;yy<=3;yy++)for(let xx=-5;xx<=5;xx++){
-    const d=xx*xx/25+yy*yy/9;
-    if(d<=1){const q=(xx*7+yy*11+k*5+99)%7;put(cx+xx,cy+yy,q<2?"@":q<4?"%":q<6?"o":".",q<3?"#633b22":q<5?"#89502b":"#bd8040");}
-  }
-});
-// Stems, leaves, and the tied paper cone.
-blooms.forEach(([x,y,r],i)=>{
-  const ex=51+(i-3.5)*1.2,ey=48;
-  stroke(x,y+r*.72,ex,ey,"╱","#557847");
-  const side=i%2?1:-1,lx=x+side*5,ly=y+r+4;
-  for(let yy=-1;yy<=1;yy++)for(let xx=-4;xx<=4;xx++){
-    if((xx*xx)/16+(yy*yy)/1.4<=1)put(lx+xx,ly+yy,xx===0?"│":(xx*yy>0?"\\":"/"),(xx+yy+i)%3===0?"#8aa15a":"#547b43");
-  }
-});
-for(let y=47;y<56;y++){
-  const half=8+(y-47)*1.05;
-  for(let x=Math.floor(52-half);x<=52+half;x++){
-    if(Math.abs(x-52)<=half)put(x,y,Math.abs(x-52)>half-1?"/":((x+y)%5===0?"·":"-"),Math.abs(x-52)>half-1?"#a88762":"#705941");
-  }
-}
-stroke(52,54,52,58,"│","#a36d4b");
-for(let x=47;x<=57;x++)put(x,54,x===47||x===57?"+":"=","#c8a276");
-function label(y,s,color){const start=Math.floor((W-s.length)/2);for(let i=0;i<s.length;i++)put(start+i,y,s[i],color);}
-label(44,"D E B R I   L I A N I","#f0d7a0");
-label(46,"e b i i   ♡","#e8abc6");
-// Build valid HTML in contiguous colour runs; characters are from this fixed art alphabet.
-const html=cells.map(row=>{
- let out="",last="",buf="";
- for(const cell of row){
-  const c=cell.color||"";
-  if(c!==last){if(buf)out+=last?'<span style="color:'+last+'">'+buf+'</span>':buf;buf="";last=c;}
-  buf+=cell.ch;
- }
- if(buf)out+=last?'<span style="color:'+last+'">'+buf+'</span>':buf;
- return out;
-}).join("\n");
-document.getElementById("bouquet").innerHTML=html;
-const lines=[
-'# buket kecil untuk Debri Liani',
-'from math import sin, cos, pi',
-'',
-'name = "DEBRI LIANI"',
-'for_you = "ebii"',
-'petal_colors = ["sunshine", "honey", "gold"]',
-'',
-'def draw_sunflower(center, petals=18):',
-'    for petal in range(petals):',
-'        angle = petal * 2 * pi / petals',
-'        draw_petal(center, angle, color=petal_colors)',
-'    draw_seed_center(center)',
-'',
-'def make_bouquet():',
-'    flowers = arrange_sunflowers(count=8)',
-'    add_leaves_and_stems(flowers)',
-'    wrap_with_paper(flowers)',
-'    tie_a_ribbon()',
-'',
-'# selesai. satu buket kecil, cuma buat kamu. ♡'
-];
-const code=document.getElementById("code");let i=0;
-function typeLine(){
- if(i>=lines.length)return;
- let s=lines[i].replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
- if(s.startsWith("#"))s='<span class="comment">'+s+'</span>';
- else{
-  s=s.replace(/\b(from|import|def|for|in)\b/g,'<span class="kw">$1</span>');
-  s=s.replace(/\b(draw_sunflower|make_bouquet|draw_petal|draw_seed_center|arrange_sunflowers|add_leaves_and_stems|wrap_with_paper|tie_a_ribbon)\b/g,'<span class="fn">$1</span>');
-  s=s.replace(/("[^"]*")/g,'<span class="str">$1</span>');
- }
- code.innerHTML+=s+"\n";i++;setTimeout(typeLine, i===3?360:105);
-}
-setTimeout(typeLine,450);
-})();
-</script>
-</body></html>
+<footer>made with love · especially for ebii ♡</footer>
+</main></body></html>
