@@ -13,22 +13,72 @@ const vox=[],unit=.19;let seed=7;const rand=()=>{seed=(seed*1664525+1013904223)>
 const palettes={rose:['#f8c4d5','#ee9db8','#db7899','#c65b82','#a9436b'],inner:['#ffe0e9','#f4afc5','#df789b','#bd5278'],leaf:['#9fc47d','#76a765','#558451','#3f6948'],stem:['#6f9a61','#4f7b50'],paper:['#f2d9d5','#dfb9ba','#c995a0'],ribbon:['#f6b8cd','#db789b','#b94e78'],gold:['#f8d58b','#dba85e']};
 function put(x,y,z,c,phase=0){vox.push({x,y,z,c,phase,order:rand()})}
 function blob(cx,cy,cz,rx,ry,rz,colors,phase){for(let x=-rx;x<=rx;x++)for(let y=-ry;y<=ry;y++)for(let z=-rz;z<=rz;z++){const d=x*x/(rx*rx)+y*y/(ry*ry)+z*z/(rz*rz);if(d<=1.12&&rand()>.06)put(cx+x,cy+y,cz+z,colors[Math.min(colors.length-1,Math.floor((1-d*.43)*colors.length))],phase+rand()*.13)}}
-function rose(cx,cy,cz,scale,offset){const r=scale;
- // rounded, overlapping petal rings form a recognisable rose head, not a flat star
- for(let ring=0;ring<4;ring++){const count=[13,11,9,7][ring],radius=[r*1.55,r*1.12,r*.7,r*.34][ring],thick=[1,1,1,1][ring],height=[0,1,2,3][ring];for(let i=0;i<count;i++){const a=i/count*Math.PI*2+offset+ring*.19;const px=cx+Math.round(Math.cos(a)*radius),pz=cz+Math.round(Math.sin(a)*radius);const len=[2,2,2,1][ring];for(let u=-len;u<=len;u++)for(let v=-1;v<=1;v++){const along=u,side=v;const x=px+Math.round(Math.cos(a)*along-Math.sin(a)*side),z=pz+Math.round(Math.sin(a)*along+Math.cos(a)*side);put(x,cy+height+Math.round((1-Math.abs(u)/(len+1))*1.2),z,palettes.rose[(i+ring+Math.abs(u)+1)%palettes.rose.length],.12+ring*.11+rand()*.04)}}}
- // central spiral of curled petals
- for(let i=0;i<13;i++){const a=i*2.4+offset,rad=Math.max(0,2-i*.14);put(cx+Math.round(Math.cos(a)*rad),cy+4+Math.floor(i/5),cz+Math.round(Math.sin(a)*rad),palettes.inner[i%4],.5+rand()*.08)}
- // dark green calyx under the bloom
- for(let i=0;i<8;i++){const a=i*Math.PI/4;put(cx+Math.round(Math.cos(a)*r*.85),cy-1,cz+Math.round(Math.sin(a)*r*.85),palettes.leaf[2],.1)}
+function rose(cx,cy,cz,scale,offset){
+ const r=scale;
+ // Four concentric, overlapping tiers. Each petal is a rounded voxel mound,
+ // with a darker underside and a lit upper rim so the bloom reads as a cup.
+ for(let ring=0;ring<4;ring++){
+  const count=[11,9,7,5][ring],radius=[r*1.35,r*.94,r*.57,r*.25][ring];
+  const petalLen=[3,3,2,2][ring],petalWide=[2,2,2,1][ring],baseY=[0,1,2,3][ring];
+  for(let i=0;i<count;i++){
+   const a=i/count*Math.PI*2+offset+ring*.31;
+   const px=cx+Math.round(Math.cos(a)*radius),pz=cz+Math.round(Math.sin(a)*radius);
+   for(let u=-petalLen;u<=petalLen;u++)for(let v=-petalWide;v<=petalWide;v++){
+    const along=u/petalLen,across=v/petalWide;
+    const d=along*along+across*across*.72;
+    if(d>1.18)continue;
+    const x=px+Math.round(Math.cos(a)*u-Math.sin(a)*v);
+    const z=pz+Math.round(Math.sin(a)*u+Math.cos(a)*v);
+    const lift=Math.round((1-Math.abs(along))*1.5+(1-Math.abs(across))*.45);
+    const shade=d>.78?3:d>.42?2:(Math.abs(u)+Math.abs(v))%3===0?0:1;
+    put(x,cy+baseY+lift,z,palettes.rose[shade],.1+ring*.13+rand()*.035);
+    if(d<.48&&rand()>.5)put(x,cy+baseY+lift+1,z,palettes.rose[0],.13+ring*.13);
+   }
+  }
+ }
+ // compact curled centre, with visible alternating highlights
+ for(let i=0;i<19;i++){
+  const a=i*2.399+offset,rad=Math.max(0,2.6-i*.13);
+  const x=cx+Math.round(Math.cos(a)*rad),z=cz+Math.round(Math.sin(a)*rad);
+  put(x,cy+4+Math.floor(i/7),z,palettes.inner[i%4],.62+rand()*.05);
+  if(i%3===0)put(x+1,cy+5+Math.floor(i/7),z,palettes.rose[0],.66);
+ }
+ // green sepals tucked beneath the petals
+ for(let i=0;i<10;i++){
+  const a=i*Math.PI/5+offset;
+  const x=cx+Math.round(Math.cos(a)*r*.83),z=cz+Math.round(Math.sin(a)*r*.83);
+  put(x,cy-1,z,palettes.leaf[2],.12);
+  put(x+Math.round(Math.cos(a)*2),cy-2,z+Math.round(Math.sin(a)*2),palettes.leaf[3],.14);
+ }
 }
 function lineV(x1,y1,z1,x2,y2,z2,color,phase){const steps=Math.max(Math.abs(x2-x1),Math.abs(y2-y1),Math.abs(z2-z1))*2;for(let i=0;i<=steps;i++){const t=i/steps;put(Math.round(x1+(x2-x1)*t),Math.round(y1+(y2-y1)*t),Math.round(z1+(z2-z1)*t),color,phase+t*.12)}}
-function leaf(x,y,z,dx,dy,dz){for(let t=0;t<=8;t++){const u=t/8,half=Math.round(Math.sin(Math.PI*u)*2.2);for(let w=-half;w<=half;w++){put(Math.round(x+dx*u),Math.round(y+dy*u+w*.35),Math.round(z+dz*u+w),palettes.leaf[(t+Math.abs(w))%4],.55+u*.12)}}lineV(x,y,z,x+dx,y+dy,z+dz,palettes.leaf[0],.6)}
+function leaf(x,y,z,dx,dy,dz){
+ for(let t=0;t<=12;t++){
+  const u=t/12,half=Math.round(Math.sin(Math.PI*u)*3.1);
+  for(let w=-half;w<=half;w++){
+   const shade=Math.abs(w)===half?3:(t%4===0?0:(t+Math.abs(w))%3+1);
+   put(Math.round(x+dx*u),Math.round(y+dy*u+w*.32),Math.round(z+dz*u+w),palettes.leaf[shade],.53+u*.16);
+  }
+ }
+ // raised central vein and short side veins
+ lineV(x,y,z,x+dx,y+dy,z+dz,palettes.leaf[0],.58);
+ for(let t=3;t<11;t+=2){
+  const u=t/12,px=x+dx*u,py=y+dy*u,pz=z+dz*u;
+  for(let s of [-1,1])put(Math.round(px+dx*.07),Math.round(py+s*.8),Math.round(pz+s*2),palettes.leaf[0],.67);
+ }
+}
 const flowers=[{x:-8,y:22,z:0,r:5},{x:0,y:25,z:1,r:6},{x:8,y:22,z:-1,r:5}];
 flowers.forEach((f,i)=>{rose(f.x,f.y,f.z,f.r,i*.3);lineV(f.x,f.y-2,f.z,Math.round(f.x*.42),-4,0,palettes.stem[0],.5+i*.05)});
-leaf(-4,5,0,-10,7,3);leaf(-2,2,1,-7,-2,5);leaf(4,5,-1,10,7,-2);leaf(2,2,1,7,-3,4);leaf(0,10,-2,5,8,-4);
-// folded paper cone, built from voxel rows with a gently flared mouth
+leaf(-4,5,0,-10,7,3);leaf(-2,2,1,-7,-2,5);leaf(4,5,-1,10,7,-2);leaf(2,2,1,7,-3,4);leaf(0,10,-2,5,8,-4);leaf(-6,12,-1,-5,5,-4);leaf(6,12,0,5,5,3);
+// tiny baby's-breath accents between the large roses
+for(const [x,y,z] of [[-12,12,1],[12,13,-2],[-5,17,4],[5,17,3]]){
+ lineV(x,y-5,z,x,y,z,palettes.stem[0],.48);
+ for(let k=0;k<5;k++){const a=k*Math.PI*2/5;blob(x+Math.round(Math.cos(a)*1.5),y+Math.round(Math.sin(a)*1.5),z,1,1,1,['#fff0e7','#f4dce4','#e9c4d3'],.7);}
+}
+// folded paper cone, built from voxel rows with a gently flared mouth and visible pleats
 for(let y=-16;y<=2;y++){const t=(y+16)/18,rad=Math.round(3+t*11);for(let a=0;a<32;a++){const ang=a*Math.PI/16;const fold=1+.08*Math.cos(ang*5);const x=Math.round(Math.cos(ang)*rad*fold),z=Math.round(Math.sin(ang)*rad*fold);put(x,y,z,palettes.paper[(a%7===0)?2:(a%3)],.72+t*.16)}}
 for(let side of [-1,1])for(let i=0;i<9;i++){put(side*(i+2),-7+i,Math.round(4+i*.35),palettes.paper[0],.8)}
+for(let y=-15;y<=0;y+=2){for(let a=0;a<32;a+=4){const ang=a*Math.PI/16,rad=Math.round(3+(y+16)/18*11);put(Math.round(Math.cos(ang)*rad*1.02),y,Math.round(Math.sin(ang)*rad*1.02),palettes.paper[2],.84)}}
 // bow knot and two chunky loops
 blob(0,-8,7,2,1,2,palettes.ribbon,.94);
 for(let side of [-1,1])for(let i=0;i<18;i++){const a=i/18*Math.PI*2;put(Math.round(side*(3+3*Math.sin(a))),-8+Math.round(2*Math.cos(a)),8+Math.round(Math.sin(a)*1.2),palettes.ribbon,.9+i*.003)}
@@ -39,8 +89,8 @@ const ordered=vox.slice();const start=performance.now();let w=0,h=0;
 function resize(){const rect=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,1.5);w=rect.width;h=rect.height;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}new ResizeObserver(resize).observe(canvas);resize();
 function render(now){const elapsed=(now-start)/1000,angle=elapsed*.22,ca=Math.cos(angle),sa=Math.sin(angle),scale=Math.min(w/68,h/62),cell=Math.max(3,Math.floor(scale*.8)),cx=w/2,cy=h*.58,progress=Math.min(1,elapsed/5.6);ctx.clearRect(0,0,w,h);
 const shown=ordered.filter(v=>v.phase<=progress).map(v=>{const rx=v.x*ca-v.z*sa,rz=v.x*sa+v.z*ca;return {...v,rx,rz,screenX:cx+(rx-rz)*cell*.72,screenY:cy-v.y*cell+(rx+rz)*cell*.36}}).sort((a,b)=>(a.rx+a.rz+a.y)-(b.rx+b.rz+b.y));
-for(const v of shown){const x=Math.round(v.screenX),y=Math.round(v.screenY),s=cell*.72;const shade=v.c;ctx.fillStyle=shade;ctx.fillRect(x-s/2,y-s/2,s,s);ctx.fillStyle='rgba(255,255,255,.15)';ctx.fillRect(x-s/2,y-s/2,s*.75,Math.max(1,s*.12));ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(x+s*.35,y-s*.1,s*.15,s*.6)}
+for(const v of shown){const x=Math.round(v.screenX),y=Math.round(v.screenY),s=cell*.72;const shade=v.c;ctx.fillStyle=shade;ctx.fillRect(x-s/2,y-s/2,s,s);ctx.fillStyle='rgba(255,255,255,.22)';ctx.fillRect(x-s/2,y-s/2,s*.78,Math.max(1,s*.16));ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(x+s*.32,y-s*.12,s*.18,s*.62)}
 requestAnimationFrame(render)}requestAnimationFrame(render);
-const code=['# a voxel bouquet for DEBRI LIANI','nickname = "ebii"','','build_rounded_rose_petals(layered=True)','add_back_petals_for_real_depth()','weave_stems_leaves_and_paper()','','camera.orbit_around(bouquet)','bloom_slowly(for_name="ebii")  # ♡'].join('\n');const el=document.getElementById('code'),status=document.getElementById('status');let i=0;const timer=setInterval(()=>{i=Math.min(code.length,i+2);el.textContent=code.slice(0,i);if(i===code.length){clearInterval(timer);status.textContent='● voxel bouquet · for ebii'}},38);
+const code=['# a detailed voxel bouquet for DEBRI LIANI','nickname = "ebii"','','build_4_tiers_of_rounded_rose_petals()','shade_petals_with_highlights_and_depth()','add_sepals_leaf_veins_and_babys_breath()','fold_paper_cone_and_tie_voxel_ribbon()','','camera.orbit_around_stationary_bouquet()','bloom_slowly(for_name="ebii")  # ♡'].join('\n');const el=document.getElementById('code'),status=document.getElementById('status');let i=0;const timer=setInterval(()=>{i=Math.min(code.length,i+2);el.textContent=code.slice(0,i);if(i===code.length){clearInterval(timer);status.textContent='● voxel bouquet · for ebii'}},38);
 })();
 </script></body></html>
