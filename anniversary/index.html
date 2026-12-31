@@ -26,16 +26,50 @@ function petal(cx,cy,angle,len,width,z,phase,kind="petal",seed=0,curve=1){const 
 function leaf(x1,y1,x2,y2,w,phase,seed=0){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L;for(let i=0;i<=20;i++){const u=i/20,half=w*Math.pow(Math.sin(Math.PI*u),.85);for(let j=-5;j<=5;j++){const v=j/5,x=x1+dx*u+nx*half*v,y=y1+dy*u+ny*half*v,z=3+6.2*(1-v*v)*Math.sin(Math.PI*u);add(x,y,z,"leaf",phase+u*.1,norm([nx*v*.65,ny*v*.65,.9]),seed+i+j)}}}
 function stem(x1,y1,x2,y2,phase,seed=0){for(let i=0;i<=48;i++){const t=i/48;add(x1+(x2-x1)*t,y1+(y2-y1)*t,1.1,"stem",phase+t*.08,[0,0,1],seed+i)}}
 function ribbonLoop(cx,cy,side,phase){for(let i=0;i<=30;i++){const t=i/30,a=t*Math.PI*2,x=cx+side*(2.5+5*Math.sin(a)),y=cy+2.6*Math.cos(a);add(x,y,8+1.2*Math.sin(a),"ribbon",phase+t*.05,[0,0,1],i)}}
+function rosePetal(cx,cy,a,ring,len,width,z,phase,kind,seed,curve=1){
+ // Kelopak oval berujung bulat, tersusun melingkar dan saling menutupi.
+ const ca=Math.cos(a),sa=Math.sin(a);
+ for(let i=0;i<=20;i++){
+  const u=i/20,profile=Math.pow(Math.sin(Math.PI*u),.42);
+  for(let j=-6;j<=6;j++){
+   const v=j/6,radial=ring+len*(u-.5),across=width*profile*v;
+   const x=cx+radial*ca-across*sa,y=cy+radial*sa+across*ca;
+   const dome=Math.sqrt(Math.max(0,1-v*v));
+   const zz=z+curve*(5.2*Math.sin(Math.PI*u)+4.8*v*v+2.2*dome*Math.sin(Math.PI*u));
+   const n=norm([-.5*(u-.5)*ca-.65*v*sa,-.5*(u-.5)*sa+.65*v*ca,.9]);
+   add(x,y,zz,kind,phase+u*.08+Math.abs(v)*.018,n,seed+i*17+j*5);
+  }
+ }
+}
 function rose(cx,cy,r,phase,id){
- // Rounded, overlapping petal cups: broad outer petals, then tighter inner spirals.
- for(let k=0;k<11;k++){const a=k*TAU/11+id*.17;petal(cx+Math.cos(a)*r*.25,cy+Math.sin(a)*r*.25,a,r*.66,r*.48,5+(k%3)*.45,phase+.03,"petal",k+id*13,1.0)}
- for(let k=0;k<10;k++){const a=k*TAU/10+id*.17+.28;petal(cx+Math.cos(a)*r*.16,cy+Math.sin(a)*r*.16,a,r*.52,r*.43,13+(k%2)*.5,phase+.15,"petal",k+31+id*10,1.18)}
- for(let k=0;k<8;k++){const a=k*TAU/8+id*.21+.18;petal(cx+Math.cos(a)*r*.09,cy+Math.sin(a)*r*.09,a,r*.37,r*.34,21+(k%2)*.4,phase+.28,"inner",k+61+id*8,1.32)}
- // Small curled centre, kept compact so the bloom reads as a rose rather than a daisy.
- for(let k=0;k<5;k++){const a=k*TAU/5+id*.3;petal(cx+Math.cos(a)*r*.035,cy+Math.sin(a)*r*.035,a,r*.19,r*.19,28+k*.35,phase+.40,"inner",k+91+id*5,1.45)}
- for(let k=0;k<9;k++){const a=k*TAU/9+id*.17+.12;petal(cx+Math.cos(a)*r*.22,cy+Math.sin(a)*r*.22,a,r*.58,r*.43,-24+(k%3)*.4,phase+.09,"petal",k+121+id*9,.9)}
- for(let k=0;k<7;k++){const a=k*TAU/7+id*.2;petal(cx+Math.cos(a)*r*.12,cy+Math.sin(a)*r*.12,a,r*.38,r*.31,-14,phase+.23,"inner",k+151+id*7,1.05)}
- for(let k=0;k<7;k++){const a=k*TAU/7;petal(cx+Math.cos(a)*r*.48,cy+Math.sin(a)*r*.48,a,6.2,1.8,-3,phase+.04,"leaf",k+190,.25)}
+ // Mawar klasik: kelopak bulat berlapis dari lingkar luar menuju pusaran tengah.
+ // Lapisan belakang memberi volume ketika kamera melihat dari samping.
+ for(let k=0;k<11;k++){
+  const a=TAU*k/11+id*.13;
+  rosePetal(cx,cy,a,r*.43,r*.76,r*.37,-22+(k%3)*.7,phase+.015,"petal",k+id*19,.82);
+ }
+ for(let k=0;k<11;k++){
+  const a=TAU*(k+.48)/11+id*.13;
+  rosePetal(cx,cy,a,r*.43,r*.76,r*.37,-15+(k%3)*.6,phase+.025,"petal",k+31+id*19,.9);
+ }
+ for(let k=0;k<9;k++){
+  const a=TAU*k/9+id*.19;
+  rosePetal(cx,cy,a,r*.285,r*.62,r*.34,2+(k%2)*.6,phase+.12,"petal",k+61+id*13,1.05);
+ }
+ for(let k=0;k<8;k++){
+  const a=TAU*(k+.38)/8+id*.19;
+  rosePetal(cx,cy,a,r*.16,r*.43,r*.29,15+(k%2)*.5,phase+.23,"inner",k+91+id*11,1.12);
+ }
+ // Pusaran kelopak kecil di jantung mawar, bukan benang sari bunga lili.
+ for(let k=0;k<6;k++){
+  const a=TAU*k/6+id*.27;
+  rosePetal(cx,cy,a,r*.065,r*.25,r*.19,25+k*.35,phase+.34,"inner",k+121+id*7,1.2);
+ }
+ // Sepal hijau di bawah kelopak.
+ for(let k=0;k<7;k++){
+  const a=TAU*k/7+id*.12;
+  rosePetal(cx,cy,a,r*.49,r*.42,r*.105,-29,phase+.035,"leaf",k+151+id*7,.28);
+ }
 }
 function wrapper(){
  for(let iy=0;iy<=36;iy++){const t=iy/36,y=17+t*43,half=7+18*t;for(let ix=-18;ix<=18;ix++){const v=ix/18,x=50+v*half,fold=Math.cos(v*8+t*2.1),z=-3+Math.abs(fold)*2.8+2*(1-v*v);add(x,y,z,"paper",.72+t*.23,[fold*.35,-.3,.88],iy+ix)}}
